@@ -1,0 +1,7 @@
+.git
+.gitignore
+.dockerignore
+.env
+*Dockerfile*
+*docker-compose*
+node_modules
