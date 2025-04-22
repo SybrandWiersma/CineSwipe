@@ -28,3 +28,18 @@ services:
       - /app/node_modules
     ports:
       - "3000:3000"
+    depends_on:
+      - database
+
+  database:
+    image: mariadb:latest
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: cineswipe
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    volumes:
+      - ./cineswipe-database:/docker-entrypoint-initdb.d
+    ports:
+      - "3306:3306"
