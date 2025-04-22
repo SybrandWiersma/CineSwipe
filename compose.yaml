@@ -23,6 +23,12 @@ services:
       dockerfile: backend.dockerfile
     image: cineswipe-backend:latest
     container_name: cineswipe-backend
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
     volumes:
       - ./cineswipe-backend:/app
       - /app/node_modules
@@ -33,13 +39,14 @@ services:
 
   database:
     image: mariadb:latest
+    container_name: cineswipe-database
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: cineswipe
-      MYSQL_USER: user
-      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
     volumes:
       - ./cineswipe-database:/docker-entrypoint-initdb.d
     ports:
-      - "3306:3306"
+      - "${DB_PORT}:${DB_PORT}"

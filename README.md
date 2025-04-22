@@ -2,7 +2,7 @@
 
 ## How to run
 ```cmd
-docker-compose up
+docker-compose --env-file .env.dev up --build
 ```
 
 ## How to build locally
