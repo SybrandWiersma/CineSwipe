@@ -23,7 +23,8 @@ services:
       dockerfile: backend.dockerfile
     image: cineswipe-backend:latest
     container_name: cineswipe-backend
-    # volumes:
-    #   - ./cineswipe-backend/src:/app/src
+    volumes:
+      - ./cineswipe-backend:/app
+      - /app/node_modules
     ports:
       - "3000:3000"
