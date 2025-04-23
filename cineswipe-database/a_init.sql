@@ -14,10 +14,6 @@ CREATE TABLE director (
 ALTER TABLE director ADD CONSTRAINT PK_director PRIMARY KEY (imdb_director_id);
 
 
-CREATE TABLE Entity0 (
-);
-
-
 CREATE TABLE genres (
  genre_id INT NOT NULL,
  genre_name VARCHAR(255)
