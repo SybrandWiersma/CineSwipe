@@ -2,7 +2,7 @@
 
 ## How to run
 ```cmd
-docker-compose up
+docker-compose up --watch
 ```
 
 ## How to build locally
