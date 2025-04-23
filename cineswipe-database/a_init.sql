@@ -74,16 +74,28 @@ ALTER TABLE rating ADD CONSTRAINT PK_rating PRIMARY KEY (Attribute33);
 
 
 CREATE TABLE title (
- imdb_id INT NOT NULL,
+ imdb_id VARCHAR(16) NOT NULL,
  title_name VARCHAR(255),
  title_averageRating DOUBLE PRECISION,
  title_runtimeMin INT,
- title_ageRating INT,
- title_releaseYear VARCHAR(255),
- title_trailerUrl VARCHAR(255)
+ title_ageRating VARCHAR(16),
+ title_releaseDate DATE,
+ title_trailerUrl VARCHAR(255),
+ title_imageUrl VARCHAR(255),
+ title_discription VARCHAR(512)
 );
 
 ALTER TABLE title ADD CONSTRAINT PK_title PRIMARY KEY (imdb_id);
+
+
+CREATE TABLE title_languages (
+ language_id VARCHAR(255) NOT NULL,
+ imdb_id VARCHAR(16) NOT NULL,
+ language_isSubtitle BIT(1),
+ language_isDub BIT(1)
+);
+
+ALTER TABLE title_languages ADD CONSTRAINT PK_title_languages PRIMARY KEY (language_id,imdb_id);
 
 
 CREATE TABLE users (
@@ -107,7 +119,7 @@ ALTER TABLE actor_filter ADD CONSTRAINT PK_actor_filter PRIMARY KEY (imdb_actor_
 
 
 CREATE TABLE actor_plays_in_movie (
- imdb_id INT NOT NULL,
+ imdb_id VARCHAR(16) NOT NULL,
  imdb_actor_id INT NOT NULL
 );
 
@@ -115,7 +127,7 @@ ALTER TABLE actor_plays_in_movie ADD CONSTRAINT PK_actor_plays_in_movie PRIMARY 
 
 
 CREATE TABLE directed_movie (
- imdb_id INT NOT NULL,
+ imdb_id VARCHAR(16) NOT NULL,
  imdb_director_id INT NOT NULL
 );
 
@@ -158,7 +170,7 @@ ALTER TABLE group_settings ADD CONSTRAINT PK_group_settings PRIMARY KEY (group_i
 
 CREATE TABLE match_results (
  group_id INT NOT NULL,
- imdb_id INT NOT NULL,
+ imdb_id VARCHAR(16) NOT NULL,
  swipe_session_id CHAR(10),
  match_rank CHAR(10)
 );
@@ -168,7 +180,7 @@ ALTER TABLE match_results ADD CONSTRAINT PK_match_results PRIMARY KEY (group_id,
 
 CREATE TABLE movie_is_on_platform (
  platform_id INT NOT NULL,
- imdb_id INT NOT NULL
+ imdb_id VARCHAR(16) NOT NULL
 );
 
 ALTER TABLE movie_is_on_platform ADD CONSTRAINT PK_movie_is_on_platform PRIMARY KEY (platform_id,imdb_id);
@@ -176,7 +188,7 @@ ALTER TABLE movie_is_on_platform ADD CONSTRAINT PK_movie_is_on_platform PRIMARY 
 
 CREATE TABLE movies_is_genre (
  genre_id INT NOT NULL,
- imdb_id INT NOT NULL
+ imdb_id VARCHAR(16) NOT NULL
 );
 
 ALTER TABLE movies_is_genre ADD CONSTRAINT PK_movies_is_genre PRIMARY KEY (genre_id,imdb_id);
@@ -193,7 +205,7 @@ ALTER TABLE platform_filter ADD CONSTRAINT PK_platform_filter PRIMARY KEY (platf
 CREATE TABLE swipe_history (
  user_id INT NOT NULL,
  group_id INT NOT NULL,
- imdb_id INT NOT NULL,
+ imdb_id VARCHAR(16) NOT NULL,
  swipe_liked_movie BIT(10),
  swipe_session_id INT
 );
@@ -201,18 +213,12 @@ CREATE TABLE swipe_history (
 ALTER TABLE swipe_history ADD CONSTRAINT PK_swipe_history PRIMARY KEY (user_id,group_id,imdb_id);
 
 
-CREATE TABLE tiitle_languages (
- language_id VARCHAR(255) NOT NULL,
- imdb_id INT NOT NULL,
- language_isSubtitle BIT(1),
- language_isDub BIT(1)
-);
-
-ALTER TABLE tiitle_languages ADD CONSTRAINT PK_tiitle_languages PRIMARY KEY (language_id,imdb_id);
-
-
 ALTER TABLE language_filter ADD CONSTRAINT FK_language_filter_0 FOREIGN KEY (language_id) REFERENCES language (language_id);
 ALTER TABLE language_filter ADD CONSTRAINT FK_language_filter_1 FOREIGN KEY (group_id) REFERENCES groups (group_id);
+
+
+ALTER TABLE title_languages ADD CONSTRAINT FK_title_languages_0 FOREIGN KEY (language_id) REFERENCES language (language_id);
+ALTER TABLE title_languages ADD CONSTRAINT FK_title_languages_1 FOREIGN KEY (imdb_id) REFERENCES title (imdb_id);
 
 
 ALTER TABLE actor_filter ADD CONSTRAINT FK_actor_filter_0 FOREIGN KEY (imdb_actor_id) REFERENCES actor (imdb_actor_id);
@@ -262,5 +268,3 @@ ALTER TABLE swipe_history ADD CONSTRAINT FK_swipe_history_0 FOREIGN KEY (user_id
 ALTER TABLE swipe_history ADD CONSTRAINT FK_swipe_history_1 FOREIGN KEY (imdb_id) REFERENCES title (imdb_id);
 
 
-ALTER TABLE tiitle_languages ADD CONSTRAINT FK_tiitle_languages_0 FOREIGN KEY (language_id) REFERENCES language (language_id);
-ALTER TABLE tiitle_languages ADD CONSTRAINT FK_tiitle_languages_1 FOREIGN KEY (imdb_id) REFERENCES title (imdb_id);
