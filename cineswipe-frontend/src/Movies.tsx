@@ -1,15 +1,16 @@
-import { use } from 'react'
+import { useEffect, useState } from 'react'
 
-const BASE_URL = 'https://localhost:3000/apiv1/';
+const BASE_URL = 'apiv1/';
 
-interface Movie {
+type Movie = {
     imdb_id: number;
-    title_averageRating: number;
     title_name: string;
+    title_averageRating: number;
+
     title_releaseDate: string;
     title_discription: string;
     title_imageUrl: string;
-    trainerUrl: string;
+    title_trainerUrl: string;
 }
 
 async function fetchMovies(): Promise<Movie[]> {
@@ -17,30 +18,37 @@ async function fetchMovies(): Promise<Movie[]> {
     if (!response.ok) {
         throw new Error('Network response was not ok');
     }
-    
-    return JSON.parse(await response.json()) as Movie[];
+    const data = await response.json();
+    return data.rows;
 }
 
-function Movies() {
-    let movies: Movie[];
+export default function Movies() {
+    const [movies, setMovies] = useState<Movie[] | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
-    try {
-        movies = use(fetchMovies())
-    } catch (err) {
-        throw new Error("Failed to fetch movies: " + (err as Error).message);
+
+    useEffect(() => {
+        fetchMovies()
+        .then(setMovies)
+        .catch((err) => setError(err.message));
+    }, []);
+
+    if (error) {
+        return <div>Error: {error}</div>;
     }
-    
+
+    if (!movies) {
+        return <div>Loading...</div>;
+    }
+
     return (
-    <>
         <div className="movie">
-            <h3>{movies[0].title_name}</h3>
-            <p>{movies[0].title_discription}</p>
-            <p>Release Date: {movies[0].title_releaseDate}</p>
-            <p>Average Rating: {movies[0].title_averageRating}</p>
-            <img src={movies[0].title_imageUrl} alt={movies[0].title_name} />
+        <h3>{movies[0].title_name}</h3>
+        <p>{movies[0].title_discription}</p>
+        <p>Release Date: {movies[0].title_releaseDate}</p>
+        <p>Average Rating: {movies[0].title_averageRating}</p>
+        <img src={movies[6].title_imageUrl} alt={movies[1].title_name} />
         </div>
-    </>
     );
 }
 
-export default Movies;
