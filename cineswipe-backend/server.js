@@ -9,6 +9,8 @@ const pool = mariadb.createPool({
     user: process.env.DB_USER, 
     password: process.env.DB_PASSWORD, 
     database: process.env.DB_NAME,
+    initializationTimeout: 9000,
+    acquireTimeout: 10000
 });
 
 function sync_movies(){
@@ -102,9 +104,9 @@ server.get('/apiv1/actors', async (req, res) => {
 });
 
 server.get('/apiv1/movies', async (req, res) => {
-    conn = await pool.getConnection();
-	const rows = await conn.query("SELECT * FROM title");
-    conn.release();
+    const conn = await pool.getConnection();
+    const rows = await conn.query("SELECT * FROM title");
+    await conn.release();
     res.json({ rows });
 });
 
