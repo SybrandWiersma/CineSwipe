@@ -2,7 +2,7 @@
 
 ## How to run
 ```cmd
-docker-compose up --watch
+docker-compose --env-file .env.dev up --build --watch
 ```
 
 ## How to build locally
