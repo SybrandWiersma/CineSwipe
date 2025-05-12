@@ -4,11 +4,11 @@ import { FaCheck, FaTimes, FaStar, FaCalendarAlt } from 'react-icons/fa';
 
 type Movie = {
   imdb_id: number;
-  title_name: string;
-  title_averageRating: number;
-  title_releaseDate: string;
-  title_discription: string;
-  title_imageUrl: string;
+  title: string;
+  average_rating: number;
+  release_date: string;
+  description: string;
+  poster_url: string;
 };
 
 export default function SwipeableCard({
@@ -40,7 +40,7 @@ export default function SwipeableCard({
     else if (info.offset.x < -100) onSwipe('left');
   };
 
-  const releaseYear = new Date(movie.title_releaseDate).getFullYear();
+  const releaseYear = new Date(movie.release_date).getFullYear();
 
   return (
     <motion.div
@@ -80,8 +80,8 @@ export default function SwipeableCard({
       {/* Image & content */}
       <div style={{ position: 'relative', width: '100%', height: '100%' }}>
         <img
-          src={movie.title_imageUrl}
-          alt={movie.title_name}
+          src={movie.poster_url}
+          alt={movie.title}
           style={{
             width: '100%',
             height: '100%',
@@ -111,10 +111,10 @@ export default function SwipeableCard({
             boxSizing: 'border-box',
           }}
         >
-          <h3 style={{ fontSize: '1.2rem', marginBottom: '6px', fontWeight: 600 }}>{movie.title_name}</h3>
+          <h3 style={{ fontSize: '1.2rem', marginBottom: '6px', fontWeight: 600 }}>{movie.title}</h3>
           <div style={{ display: 'flex', alignItems: 'center', fontSize: '0.85rem', marginBottom: '8px', gap: '8px' }}>
             <span><FaCalendarAlt style={{ marginRight: 4 }} /> {releaseYear}</span>
-            <span><FaStar style={{ color: '#fcd34d', marginRight: 4 }} /> {movie.title_averageRating}</span>
+            <span><FaStar style={{ color: '#fcd34d', marginRight: 4 }} /> {movie.average_rating}</span>
           </div>
 
           {/* Description */}
@@ -131,7 +131,7 @@ export default function SwipeableCard({
               whiteSpace: showFullDescription ? 'normal' : 'initial',
             }}
           >
-            {movie.title_discription}
+            {movie.description}
           </p>
 
           {/* Toggle */}
