@@ -78,7 +78,7 @@ CREATE TABLE title (
  title_name VARCHAR(255),
  title_averageRating DOUBLE PRECISION,
  title_runtimeMin INT,
- title_ageRating VARCHAR(16),
+ title_ageRating INT,
  title_releaseDate DATE,
  title_trailerUrl VARCHAR(255),
  title_imageUrl VARCHAR(255),
@@ -90,7 +90,7 @@ ALTER TABLE title ADD CONSTRAINT PK_title PRIMARY KEY (imdb_id);
 
 CREATE TABLE title_languages (
  language_id VARCHAR(255) NOT NULL,
- imdb_id VARCHAR(16) NOT NULL,
+ imdb_id INT NOT NULL,
  language_isSubtitle BIT(1),
  language_isDub BIT(1)
 );
