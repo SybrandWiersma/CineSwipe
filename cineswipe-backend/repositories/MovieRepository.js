@@ -1,5 +1,3 @@
-const db = require('../db');
-
 async function getAllMovies() {
   let conn;
   try {
