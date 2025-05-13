@@ -7,7 +7,7 @@ export default defineConfig({
     host: true, // This makes Vite listen on 0.0.0.0
     port: 5173,  // Optional, but good to be explicit
     proxy: {
-      '/apiv1': {
+      '/api': {
         target: 'http://backend:3000',
         changeOrigin: true,
       }

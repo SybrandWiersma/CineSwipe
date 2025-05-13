@@ -1,11 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const MovieRepository = require('../repositories/MovieRepository');
+const { Movie } = require('../models');
 
 router.get('/movies', async (req, res) => {
+
+
   try {
-    const movies = await MovieRepository.getAllMovies();
-    res.json({ movies });
+    const movies = await Movie.findAll(); 
+    res.json(movies);  
+
   } catch (error) {
     console.error('Error fetching movies:', error);
     res.status(500).json({ error: 'Failed to fetch movies' });
