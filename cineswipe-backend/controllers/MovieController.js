@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { Movie } = require('../models');
-const { sync_movies, sync_movies_tmdb } = require('../services/MovieServices')
+const { sync_movies, sync_movies_tmdb } = require('../services/MovieService.js')
 
 router.get('/movies', async (req, res) => {
   try {
