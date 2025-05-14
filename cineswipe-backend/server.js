@@ -1,7 +1,10 @@
-const UserController = require('./controllers/UserController.js');
-const GroupController = require('./controllers/GroupController.js');
-const MatchSessionController = require('./controllers/MatchSessionController.js');
-const MovieController = require('./controllers/MovieController.js');
+const userController = require('./controllers/userController.js');
+const groupController = require('./controllers/groupController.js');
+const matchSessionController = require('./controllers/matchSessionController.js');
+const movieController = require('./controllers/movieController.js');
+
+const { syncDatabase } = require('./models/index.js');
+syncDatabase({ alter: true });
 
 const express = require('express')
 const server = express()
@@ -12,10 +15,10 @@ server.get('/', (req, res) => {
 });
 
 server.use(express.json());
-server.use('/api/user', UserController);
-server.use('/api/group', GroupController);
-server.use('/api/match_session', MatchSessionController);
-server.use('/api/movie', MovieController);
+server.use('/api/user', userController);
+server.use('/api/group', groupController);
+server.use('/api/match_session', matchSessionController);
+server.use('/api/movie', movieController);
 
 
 server.listen(port, () => {

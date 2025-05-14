@@ -37,7 +37,20 @@ Object.keys(db).forEach(modelName => {
   }
 });
 
+// Sync helper function
+async function syncDatabase({ force = false, alter = false } = {}) {
+  try {
+    console.log('🔄 Syncing database...');
+    await sequelize.sync({ force, alter });
+    console.log('✅ Database synchronized successfully.');
+  } catch (error) {
+    console.error('❌ Failed to sync database:', error);
+  }
+}
+
 db.sequelize = sequelize;
 db.Sequelize = Sequelize;
+
+db.syncDatabase = syncDatabase
 
 module.exports = db;

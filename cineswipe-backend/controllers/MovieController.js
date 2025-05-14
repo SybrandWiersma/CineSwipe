@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { Movie } = require('../models');
-const { sync_movies, sync_movies_tmdb } = require('../services/MovieService.js')
+const { Movie } = require('../models/index.js');
+const { syncMoviesImdb, syncMoviesTmdb } = require('../services/movieService.js')
 
 router.get('/movies', async (req, res) => {
   try {
@@ -13,14 +13,14 @@ router.get('/movies', async (req, res) => {
   }
 });
 
-router.get('/update_movies', (req, res) => {
-  sync_movies();
-  res.send('updated_movies');
+router.get('/update-from-imdb-api', (req, res) => {
+  syncMoviesImdb();
+  res.send('Updated movies from Rapidapi IMDB api');
 })
 
-router.get('/update_movies_tmdb', (req, res) => {
-  sync_movies_tmdb();
-  res.send('updated_movies_tmdb');
+router.get('/update-from-tmdb-api', (req, res) => {
+  syncMoviesTmdb();
+  res.send('updated movies from TMDB api');
 })
 
 module.exports = router;

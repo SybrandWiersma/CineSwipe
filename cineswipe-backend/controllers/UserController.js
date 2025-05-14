@@ -1,7 +1,7 @@
 const express = require('express');
 const auth = require('../middlewares/auth.js');
 
-const userService = require('../services/UserService.js');
+const userService = require('../services/userService.js');
 
 const router = express.Router();
 

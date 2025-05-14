@@ -21,12 +21,12 @@ module.exports = function(sequelize, DataTypes) {
       allowNull: false
     },
     is_admin: {
-      type: DataTypes.SMALLINT,
+      type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: 0
     },
     is_verified: {
-      type: DataTypes.SMALLINT,
+      type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: 0
     },
@@ -34,6 +34,11 @@ module.exports = function(sequelize, DataTypes) {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: false
+    },
+    created: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.fn('current_timestamp')
     }
   }, {
     sequelize,
