@@ -12,7 +12,7 @@ type Movie = {
   trailer_url: string;
 };
 
-const BASE_URL = 'apiv1/';
+const BASE_URL = 'api/movie/';
 
 async function fetchMovies(): Promise<Movie[]> {
   const response = await fetch(`${BASE_URL}movies`);
@@ -20,7 +20,7 @@ async function fetchMovies(): Promise<Movie[]> {
     throw new Error('Network response was not ok');
   }
   const data = await response.json();
-  return data.rows.slice(0, 10);
+  return data.slice(0, 10);
 }
 
 export default function Movies() {
