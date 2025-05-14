@@ -37,8 +37,6 @@ Object.keys(db).forEach(modelName => {
   }
 });
 
-require('./associateModels')(db);
-
 db.sequelize = sequelize;
 db.Sequelize = Sequelize;
 
