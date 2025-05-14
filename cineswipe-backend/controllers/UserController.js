@@ -1,25 +1,12 @@
 const express = require('express');
-const auth = require('../middlewares/auth');
+const auth = require('../middlewares/auth.js');
 
-const auth = require('../middlewares/auth');
-const userService = require('../services/UserService');
+const userService = require('../services/UserService.js');
 
 const router = express.Router();
 
 router.get('/', (req, res) => {
     res.send('Hello from user controller!');
-});
-
-router.post('/login', (req, res) => {
-
-});
-
-router.post('/register', (req, res) => {
-
-});
-
-router.get('/user_info', auth, (req, res) => {
-    res.test
 });
 
 router.post('/login', async (req, res) => {
