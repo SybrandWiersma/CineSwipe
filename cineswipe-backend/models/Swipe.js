@@ -33,8 +33,9 @@ module.exports = function(sequelize, DataTypes) {
       allowNull: true
     },
     date: {
-      type: DataTypes.DATEONLY,
-      allowNull: true
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.fn('current_timestamp')
     }
   }, {
     sequelize,

@@ -21,7 +21,8 @@ module.exports = function(sequelize, DataTypes) {
     },
     accepted: {
       type: DataTypes.BOOLEAN,
-      allowNull: true
+      allowNull: false,
+      defaultValue: false
     },
     placement: {
       type: DataTypes.SMALLINT,

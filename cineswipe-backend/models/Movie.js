@@ -8,10 +8,10 @@ module.exports = function(sequelize, DataTypes) {
     },
     title: {
       type: DataTypes.STRING(255),
-      allowNull: true
+      allowNull: false
     },
     average_rating: {
-      type: DataTypes.DECIMAL(3,0),
+      type: DataTypes.DECIMAL(3,1),
       allowNull: true
     },
     runtime_min: {

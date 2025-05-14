@@ -21,11 +21,11 @@ module.exports = function(sequelize, DataTypes) {
     },
     is_dub: {
       type: DataTypes.BOOLEAN,
-      allowNull: true
+      allowNull: false
     },
     is_sub: {
       type: DataTypes.BOOLEAN,
-      allowNull: true
+      allowNull: false
     }
   }, {
     sequelize,

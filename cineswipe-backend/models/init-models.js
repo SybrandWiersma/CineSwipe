@@ -106,6 +106,8 @@ function initModels(sequelize) {
   Platform.hasMany(movie_platform, { as: "movie_platforms", foreignKey: "platform_id"});
   platform_filter.belongsTo(Platform, { as: "platform", foreignKey: "platform_id"});
   Platform.hasMany(platform_filter, { as: "platform_filters", foreignKey: "platform_id"});
+  Group.belongsTo(User, { as: "owner", foreignKey: "owner_id"});
+  User.hasMany(Group, { as: "Groups", foreignKey: "owner_id"});
   Swipe.belongsTo(User, { as: "user", foreignKey: "user_id"});
   User.hasMany(Swipe, { as: "Swipes", foreignKey: "user_id"});
   in_group.belongsTo(User, { as: "user", foreignKey: "user_id"});
