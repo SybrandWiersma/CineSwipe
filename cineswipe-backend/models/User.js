@@ -13,7 +13,7 @@ module.exports = function(sequelize, DataTypes) {
     },
     email: {
       type: DataTypes.STRING(320),
-      allowNull: false,
+      allowNull: true,
       unique: "email"
     },
     password_hash: {
