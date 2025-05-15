@@ -3,9 +3,6 @@ const groupController = require('./controllers/groupController.js');
 const matchSessionController = require('./controllers/matchSessionController.js');
 const movieController = require('./controllers/movieController.js');
 
-const { syncDatabase } = require('./models/index.js');
-syncDatabase({ alter: true });
-
 const express = require('express')
 const server = express()
 const port = 3000
