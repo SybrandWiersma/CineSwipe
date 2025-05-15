@@ -19,7 +19,6 @@ exports.login = async ({ email, password }) => {
 
   const valid = await bcrypt.compare(password, user.password_hash);
   if (!valid) throw new Error('Invalid credentials');
-    console.log("tet");
   const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '1h' });
   return token;
 };
