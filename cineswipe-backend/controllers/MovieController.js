@@ -1,35 +1,26 @@
 const express = require('express');
 const router = express.Router();
-const { Movie } = require('../models');
-const { sync_movies, sync_movies_tmdb } = require('../services/MovieServices')
+const { Movie } = require('../models/index.js');
+const { syncMoviesImdb, syncMoviesTmdb } = require('../services/movieService.js')
 
 router.get('/movies', async (req, res) => {
   try {
     const movies = await Movie.findAll(); 
     res.json(movies);  
-
   } catch (error) {
     console.error('Error fetching movies:', error);
     res.status(500).json({ error: 'Failed to fetch movies' });
   }
 });
 
-router.get('/update_movies', (req, res) => {
-  sync_movies();
-  res.send('updated_movies');
+router.get('/update-from-imdb-api', (req, res) => {
+  syncMoviesImdb();
+  res.send('Updated movies from Rapidapi IMDB api');
 })
 
-router.get('/update_movies_tmdb', (req, res) => {
-  sync_movies_tmdb();
-  res.send('updated_movies_tmdb');
+router.get('/update-from-tmdb-api', (req, res) => {
+  syncMoviesTmdb();
+  res.send('updated movies from TMDB api');
 })
-
-
-router.get('/actors', async (req, res) => {
-  conn = await pool.getConnection();
-  const rows = await conn.query("SELECT * FROM actor");
-  conn.release();
-  res.json({ rows });
-});
 
 module.exports = router;

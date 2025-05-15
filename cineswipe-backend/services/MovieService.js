@@ -1,6 +1,6 @@
 const { Movie } = require('../models');
 
-function sync_movies_tmdb() {
+function syncMoviesTmdb() {
     const url = 'https://api.themoviedb.org/3/trending/movie/day?language=nl';
 
     const options = {
@@ -13,13 +13,12 @@ function sync_movies_tmdb() {
 
     fetch(url, options)
         .then(res => res.json())
-        .then(json => insert_tmdb_movies(json.results))
+        .then(json => insertTmdbMovies(json.results))
         .catch(err => console.error(err));
 }
 
-async function insert_tmdb_movies(tmdbMovies){
-    console.log(tmdbMovies);
-try {
+async function insertTmdbMovies(tmdbMovies){
+  try {
     for (const movie of tmdbMovies) {
       const imdbId = `tmdb-${movie.id}`;
 
@@ -43,7 +42,7 @@ try {
   }
 }
 
-function sync_movies() {
+function syncMoviesImdb() {
   const http = require('https');
 
   const options = {
@@ -66,13 +65,13 @@ function sync_movies() {
 
     res.on('end', function () {
       const body = Buffer.concat(chunks);
-      insert_movies(JSON.parse(body.toString()).results);
+      insertMoviesTmdb(JSON.parse(body.toString()).results);
     });
   });
   req.end();
 }
 
-async function insert_movies(movies) {
+async function insertMoviesTmdb(movies) {
   try {
     for (const movie of movies) {
       await Movie.upsert({
@@ -94,6 +93,6 @@ async function insert_movies(movies) {
 
 
 module.exports = {
-  sync_movies, 
-  sync_movies_tmdb,
+  syncMoviesImdb, 
+  syncMoviesTmdb,
 };
