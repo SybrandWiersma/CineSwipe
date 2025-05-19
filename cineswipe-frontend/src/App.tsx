@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import './App.css'
 import Movies from './Movies';
 import GroupJoinPage from "./GroupJoinPage.tsx";
@@ -12,8 +13,11 @@ function App() {
       <ErrorBoundary>
         <Suspense fallback={<div>Loading...</div>}>
           {/*<Movies />*/}
-            <GroupJoinPage/>
-            <GroupPage/>
+          {/*  <GroupJoinPage/>*/}
+            <Routes>
+                <Route path="/" element={<GroupJoinPage/>}/>
+                <Route path="/grouppage" element={<GroupPage />} />
+            </Routes>
         </Suspense>
       </ErrorBoundary>
     </>

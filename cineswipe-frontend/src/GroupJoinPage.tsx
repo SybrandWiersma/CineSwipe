@@ -1,12 +1,19 @@
 
 import './GroupPage.css'
+import { useNavigate } from 'react-router-dom';
 
-function handleSubmit(event : any) {
-    var groepscode = new FormData(event.target).get("groepscode");
-    alert('groepscode gesubmit: ' + groepscode);
-}
+
+
 
 export default function GroupJoinPage(){
+    const navigate = useNavigate();
+
+    function handleSubmit(event : any) {
+
+        // doe dingen met groepscode
+
+        navigate('/grouppage')
+    }
 
     return (
         <div className="container-div">
@@ -21,9 +28,9 @@ export default function GroupJoinPage(){
                     <input id='groepscode-input' onInvalid={e => (e.target as HTMLInputElement).setCustomValidity('Vul een groepscode in van 8-16 karakters')}
                            maxLength={16} onInput={e => (e.target as HTMLInputElement).setCustomValidity('')} required={true} placeholder={"Groepscode"}  name={"groepscode"}></input>
                 </div>
-            <div>
-                <input id="input-submit" type="submit" value="Join"/>
-            </div>
+                <div>
+                    <input id="input-submit" type="submit" value="Join" />
+                </div>
             </form>
         </div>
     );

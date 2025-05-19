@@ -22,6 +22,12 @@
     background-color: #156976;
 }
 
+#settings-button {
+    background-color: transparent;
+    border-color: transparent;
+    float: right;
+}
+
 #grouppage-btn:hover {
     background-color: #ACB0B9;
 }
