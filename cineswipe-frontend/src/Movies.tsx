@@ -4,15 +4,15 @@ import './Movies.css'
 
 type Movie = {
   imdb_id: number;
-  title_name: string;
-  title_averageRating: number;
-  title_releaseDate: string;
-  title_discription: string;
-  title_imageUrl: string;
-  title_trainerUrl: string;
+  title: string;
+  average_rating: number;
+  release_date: string;
+  description: string;
+  poster_url: string;
+  trailer_url: string;
 };
 
-const BASE_URL = 'apiv1/';
+const BASE_URL = 'api/movie/';
 
 async function fetchMovies(): Promise<Movie[]> {
   const response = await fetch(`${BASE_URL}movies`);
@@ -20,7 +20,7 @@ async function fetchMovies(): Promise<Movie[]> {
     throw new Error('Network response was not ok');
   }
   const data = await response.json();
-  return data.rows.slice(0, 10);
+  return data.slice(0, 10);
 }
 
 export default function Movies() {
@@ -35,7 +35,7 @@ export default function Movies() {
   }, []);
 
   const handleSwipe = async (direction: string, movie: Movie) => {
-    console.log(`Swiped ${direction} on ${movie.title_name}`);
+    console.log(`Swiped ${direction} on ${movie.title}`);
 
     // OPTIONAL: send swipe action to backend
     await fetch(`${BASE_URL}swipes`, {

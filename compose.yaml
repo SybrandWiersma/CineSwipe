@@ -18,6 +18,8 @@ services:
           path: ./cineswipe-frontend/package.json
     ports:
       - "5173:5173"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   backend:
     build:
@@ -33,6 +35,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       X_RAPIDAPI_KEY: ${X_RAPIDAPI_KEY}
       X_RAPIDAPI_HOST_IMDB: ${X_RAPIDAPI_HOST_IMDB}
+      TMDB_API_KEY: ${TMDB_API_KEY}
+      JWT_SECRET: ${JWT_SECRET}
     develop:
       watch:
         - action: sync
@@ -44,6 +48,8 @@ services:
           path: ./cineswipe-backend/package.json
     ports:
       - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - database
 
@@ -60,3 +66,5 @@ services:
       - ./cineswipe-database:/docker-entrypoint-initdb.d
     ports:
       - "${DB_PORT}:${DB_PORT}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
