@@ -18,3 +18,12 @@ exports.sendVerificationEmail = async (to, token) => {
     html: `<p>Please click <a href="${url}">here</a> to verify your email.</p>`
   });
 };
+
+exports.sendPasswordResetEmail = async (to, resetLink) => {
+  await transporter.sendMail({
+    from: process.env.MAIL_USER,
+    to,
+    subject: 'Password Reset Request',
+    html: `<p>Click <a href="${resetLink}">here</a> to reset your password. This link expires in 15 minutes.</p>`
+  });
+};

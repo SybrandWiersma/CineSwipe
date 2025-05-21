@@ -1,7 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
-const { sendVerificationEmail } = require('../utils/mailer');
+const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/mailer');
 
 const JWT_SECRET = process.env.JWT_SECRET || "geheim";
 
@@ -43,6 +43,38 @@ exports.login = async ({ email, password }) => {
   if (!valid) throw new Error('Invalid credentials');
   const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '1h' });
   return token;
+};
+
+exports.requestPasswordReset = async (email) => {
+  const user = await User.findOne({ where: { email } });
+  if (!user) throw new Error('User not found');
+
+  const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '15m' });
+
+  const resetLink = `http://localhost:3000/api/user/reset-password?token=${token}`;
+  await sendPasswordResetEmail(user.email, resetLink);
+};
+
+exports.resetPassword = async (token, newPassword) => {
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const user = await User.findByPk(decoded.id);
+    if (!user) throw new Error('User not found');
+    console.log(user)
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.password_hash = hashedPassword;
+    await user.save();
+
+    return true;
+  } catch (err) {
+    if (err.name === 'TokenExpiredError') {
+      throw new Error('Reset link has expired.');
+    }
+    if (err.name === 'JsonWebTokenError') {
+      throw new Error('Invalid reset link.');
+    }
+    throw err;
+  }
 };
 
 exports.getUserById = async (id) => {

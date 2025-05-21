@@ -45,6 +45,25 @@ router.post('/login', async (req, res) => {
   }
 });
 
+router.post('/request-password-reset', async (req, res) => {
+  try {
+    await userService.requestPasswordReset(req.body.email);
+    res.json({ message: 'Password reset email sent' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/reset-password', async (req, res) => {
+  const { token, newPassword } = req.body;
+  try {
+    await userService.resetPassword(token, newPassword);
+    res.json({ message: 'Password reset successful' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 router.get('/info', auth, async (req, res) => {
   try {
       const user = await userService.getUserById(req.user.id);
