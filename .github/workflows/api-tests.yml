@@ -1,0 +1,64 @@
+name: API Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+
+    services:
+      mariadb:
+        image: mariadb:10.8.2
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: cineswipe
+          MYSQL_USER: user
+          MYSQL_PASSWORD: password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: |
+          cd cineswipe-backend
+          npm ci
+
+      - name: Wait for MariaDB (retry check)
+        run: |
+          for i in {1..10}; do
+            if mysqladmin ping -h 127.0.0.1 -uroot -proot --silent; then
+              echo "MariaDB is up"
+              break
+            fi
+            echo "Waiting for MariaDB..."
+            sleep 5
+          done
+
+      - name: Run API tests
+        env:
+          DB_ROOT_PASSWORD: root
+          DB_NAME: cineswipe
+          DB_USER: user
+          DB_PASSWORD: password
+          DB_PORT: 3306
+          DB_HOST: 127.0.0.1
+        run: |
+          cd cineswipe-backend
+          npm test
