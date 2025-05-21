@@ -52,13 +52,19 @@ jobs:
           done
 
 
-      - name: Debug DB users
+      - name: Debug DB user and permissions
         run: |
-          echo "SELECT user, host FROM mysql.user;" \
-            | mysql -h 127.0.0.1 -uroot -proot
+          echo "SHOW DATABASES:" 
+          mysql -h 127.0.0.1 -uuser -ppassword -e "SHOW DATABASES;"
 
-          echo "SHOW GRANTS FOR 'user'@'%';" \
-            | mysql -h 127.0.0.1 -uroot -proot
+          echo "SHOW CURRENT USER:"
+          mysql -h 127.0.0.1 -uuser -ppassword -e "SELECT CURRENT_USER();"
+
+          echo "SHOW GRANTS FOR user@'%':"
+          mysql -h 127.0.0.1 -uroot -proot -e "SHOW GRANTS FOR 'user'@'%';"
+
+          echo "SHOW ALL USERS:"
+          mysql -h 127.0.0.1 -uroot -proot -e "SELECT user, host FROM mysql.user;"
 
       - name: Run API tests
         env:
