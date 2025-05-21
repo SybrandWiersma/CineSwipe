@@ -1,5 +1,5 @@
 const request = require('supertest');
-const app = require('../server'); // your Express app
+const app = require('../server');
 const { User, sequelize } = require('../models');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
@@ -17,7 +17,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-  await User.sequelize.close(); // clean up DB connection
+  await User.sequelize.close();
 });
 
 describe('User Endpoints (Integration)', () => {

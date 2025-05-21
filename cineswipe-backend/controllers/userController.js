@@ -9,21 +9,39 @@ router.get('/', (req, res) => {
     res.send('Hello from user controller!');
 });
 
-router.post('/login', async (req, res) => {
- try {
-    const token = await userService.login(req.body);
-    res.json({ token });
-  } catch (err) {
-    res.status(401).json({ error: err.message });
-  }
-});
-
 router.post('/register', async (req, res) => {
  try {
     const user = await userService.register(req.body);
     res.status(201).json(user);
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+router.get('/verify-email', async (req, res) => {
+  try {
+    await userService.verifyEmail(req.query.token);
+    res.send('Email verified successfully');
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.get('/resend-verification', async (req, res) => {
+  try {
+    await userService.resendVerificationEmail(req.body.email);
+    res.json({ message: 'Verification email resent' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/login', async (req, res) => {
+ try {
+    const token = await userService.login(req.body);
+    res.json({ token });
+  } catch (err) {
+    res.status(401).json({ error: err.message });
   }
 });
 
