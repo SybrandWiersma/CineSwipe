@@ -1,6 +1,8 @@
 CREATE DATABASE IF NOT EXISTS cineswipe;
 CREATE DATABASE IF NOT EXISTS cineswipe_test;
 
+CREATE USER IF NOT EXISTS 'user'@'%' IDENTIFIED BY 'password';
+
 GRANT ALL PRIVILEGES ON cineswipe.* TO 'user'@'%';
 GRANT ALL PRIVILEGES ON cineswipe_test.* TO 'user'@'%';
 FLUSH PRIVILEGES;
