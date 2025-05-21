@@ -51,6 +51,15 @@ jobs:
             sleep 5
           done
 
+
+      - name: Debug DB users
+        run: |
+          echo "SELECT user, host FROM mysql.user;" \
+            | mysql -h 127.0.0.1 -uroot -proot
+
+          echo "SHOW GRANTS FOR 'user'@'%';" \
+            | mysql -h 127.0.0.1 -uroot -proot
+
       - name: Run API tests
         env:
           DB_ROOT_PASSWORD: root
@@ -63,11 +72,3 @@ jobs:
         run: |
           cd cineswipe-backend
           npm test
-
-      - name: Debug DB users
-        run: |
-          echo "SELECT user, host FROM mysql.user;" \
-            | mysql -h 127.0.0.1 -uroot -proot
-
-          echo "SHOW GRANTS FOR 'user'@'%';" \
-            | mysql -h 127.0.0.1 -uroot -proot
