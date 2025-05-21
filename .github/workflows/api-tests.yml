@@ -53,7 +53,7 @@ jobs:
 
       - name: Manually initialize test DB
         run: |
-          mysql -h 127.0.0.1 -uroot -proot < cineswipe-backend/a_init.sql
+          mysql -h 127.0.0.1 -uroot -proot < cineswipe-database/a_init.sql
 
 
       - name: Debug DB user and permissions
