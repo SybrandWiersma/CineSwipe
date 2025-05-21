@@ -73,4 +73,14 @@ router.get('/info', auth, async (req, res) => {
     }
 });
 
+router.delete('/delete', auth, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    await userService.deleteUser(userId);
+    res.json({ message: 'User deleted successfully' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 module.exports = router;

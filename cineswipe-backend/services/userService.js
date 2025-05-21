@@ -82,3 +82,12 @@ exports.getUserById = async (id) => {
   if (!user) throw new Error('User not found');
   return { id: user.user_id, email: user.email, name: user.name, is_admin: user.is_admin };
 };
+
+exports.deleteUser = async (userId) => {
+  const user = await User.findByPk(userId);
+  if (!user) {
+    throw new Error('User not found');
+  }
+  await user.destroy();
+  return true;
+};
