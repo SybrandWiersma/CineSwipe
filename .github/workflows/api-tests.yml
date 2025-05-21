@@ -51,24 +51,9 @@ jobs:
             sleep 5
           done
 
-      - name: Manually initialize test DB
+      - name: Initialize DB
         run: |
           mysql -h 127.0.0.1 -uroot -proot < cineswipe-database/a_init.sql
-
-
-      - name: Debug DB user and permissions
-        run: |
-          echo "SHOW DATABASES:" 
-          mysql -h 127.0.0.1 -uuser -ppassword -e "SHOW DATABASES;"
-
-          echo "SHOW CURRENT USER:"
-          mysql -h 127.0.0.1 -uuser -ppassword -e "SELECT CURRENT_USER();"
-
-          echo "SHOW GRANTS FOR user@'%':"
-          mysql -h 127.0.0.1 -uroot -proot -e "SHOW GRANTS FOR 'user'@'%';"
-
-          echo "SHOW ALL USERS:"
-          mysql -h 127.0.0.1 -uroot -proot -e "SELECT user, host FROM mysql.user;"
 
       - name: Run API tests
         env:
