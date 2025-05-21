@@ -48,5 +48,5 @@ exports.login = async ({ email, password }) => {
 exports.getUserById = async (id) => {
   const user = await User.findByPk(id);
   if (!user) throw new Error('User not found');
-  return { id: user.user_id, email: user.email, name: user.name, is_admin: user.is_guest };
+  return { id: user.user_id, email: user.email, name: user.name, is_admin: user.is_admin };
 };
