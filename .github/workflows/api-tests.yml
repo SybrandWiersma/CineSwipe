@@ -55,6 +55,7 @@ jobs:
         env:
           DB_ROOT_PASSWORD: root
           DB_NAME: cineswipe
+          DB_TEST_NAME: cineswipe_test
           DB_USER: user
           DB_PASSWORD: password
           DB_PORT: 3306
