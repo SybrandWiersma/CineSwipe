@@ -10,7 +10,6 @@ const port = 3000
 server.get('/', (req, res) => {
   res.send('Backend running!');
 });
-server.get('/ping', (req, res) => res.send('pong'));
 
 server.use(express.json());
 server.use('/api/user', userController);
