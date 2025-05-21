@@ -17,7 +17,10 @@ server.use('/api/group', groupController);
 server.use('/api/match_session', matchSessionController);
 server.use('/api/movie', movieController);
 
+if (require.main === module) {
+  server.listen(port, () => {
+    console.log(`Server is running at http://localhost:${port}`);
+  });
+}
 
-server.listen(port, () => {
-  console.log(`Server is running at http://localhost:${port}`);
-});
+module.exports = server;

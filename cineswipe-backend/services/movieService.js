@@ -49,7 +49,7 @@ function syncMoviesImdb() {
     method: 'GET',
     hostname: 'imdb236.p.rapidapi.com',
     port: null,
-    path: '/imdb/search?type=movie&averageRatingFrom=8&numVotesFrom=10000&rows=100&startYearFrom=2000&sortOrder=DESC&sortField=averageRating',
+    path: '/api/imdb/search?type=movie&averageRatingFrom=8&numVotesFrom=10000&rows=100&startYearFrom=2000&sortOrder=DESC&sortField=averageRating',
     headers: {
       'x-rapidapi-key': process.env.X_RAPIDAPI_KEY,
       'x-rapidapi-host': process.env.X_RAPIDAPI_HOST_IMDB
