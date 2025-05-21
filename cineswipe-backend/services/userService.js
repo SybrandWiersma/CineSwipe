@@ -17,8 +17,7 @@ exports.register = async ({ email, password, name }) => {
 exports.verifyEmail = async (token) => {
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    const id = decoded.id;
-    await User.update({ isVerified: true }, { where: { id } });
+    await User.update({ is_verified: true }, { where: { user_id: decoded.id } });
     return { success: true };
   } catch (err) {
     console.log(err);
@@ -29,7 +28,7 @@ exports.verifyEmail = async (token) => {
 exports.resendVerificationEmail = async (email) => {
   const user = await User.findOne({ where: { email } });
   if (!user) throw new Error('User not found');
-  if (user.isVerified) throw new Error('Email is already verified');
+  if (user.is_verified) throw new Error('Email is already verified');
 
   const token = jwt.sign({id: user.user_id }, JWT_SECRET, { expiresIn: '1h' });
   await sendVerificationEmail(user.email, token);
