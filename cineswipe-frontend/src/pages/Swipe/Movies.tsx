@@ -1,16 +1,7 @@
 import { useState, useEffect } from 'react';
-import SwipeableCard from './SwipeableCard';
+import { Movie } from '../../types/Movie';
+import SwipeableCard from '../../components/SwipeableCard';
 import './Movies.css'
-
-type Movie = {
-  imdb_id: number;
-  title: string;
-  average_rating: number;
-  release_date: string;
-  description: string;
-  poster_url: string;
-  trailer_url: string;
-};
 
 const BASE_URL = 'api/movie/';
 

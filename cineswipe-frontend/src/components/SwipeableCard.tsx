@@ -1,15 +1,7 @@
 import { useState } from 'react';
+import { Movie } from '../types/Movie';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { FaCheck, FaTimes, FaStar, FaCalendarAlt } from 'react-icons/fa';
-
-type Movie = {
-  imdb_id: number;
-  title: string;
-  average_rating: number;
-  release_date: string;
-  description: string;
-  poster_url: string;
-};
 
 export default function SwipeableCard({
   movie,
