@@ -11,8 +11,10 @@ router.get('/', (req, res) => {
 
 router.post('/register', async (req, res) => {
  try {
-    const user = await userService.register(req.body);
-    res.status(201).json(user);
+    const { token, email } = await userService.register(req.body);
+
+    await userService.resendVerificationEmail(email);
+    res.status(201).json({ token: token });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -20,14 +22,19 @@ router.post('/register', async (req, res) => {
 
 router.get('/verify-email', async (req, res) => {
   try {
-    await userService.verifyEmail(req.query.token);
-    res.send('Email verified successfully');
+    const { token } = req.query;
+    const result = await userService.verifyEmail(token);
+    res.json({
+      message: 'Email verified successfully',
+      token: result.token,
+      isVerified: result.isVerified,
+    });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-router.get('/resend-verification', async (req, res) => {
+router.post('/resend-verification', async (req, res) => {
   try {
     await userService.resendVerificationEmail(req.body.email);
     res.json({ message: 'Verification email resent' });
@@ -37,9 +44,9 @@ router.get('/resend-verification', async (req, res) => {
 });
 
 router.post('/login', async (req, res) => {
- try {
-    const token = await userService.login(req.body);
-    res.json({ token });
+  try {
+    const { token, isVerified } = await userService.login(req.body);
+    res.json({ token, isVerified });
   } catch (err) {
     res.status(401).json({ error: err.message });
   }

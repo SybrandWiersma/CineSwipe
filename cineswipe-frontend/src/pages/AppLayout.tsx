@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import './App.css'
+import './AppLayout.css'
 import {Outlet} from 'react-router-dom';
 import ErrorBoundary from '../components/ErrorBoundry';
 

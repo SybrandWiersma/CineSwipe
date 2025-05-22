@@ -1,33 +1,39 @@
 import React, { useState } from 'react';
 import './Style.css';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from "../../AuthContext";
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { setAuth } = useAuth();
 
   const handleLogin = async () => {
-    setError(null);
-    if (!email || !password) {
-      setError('Please enter both email and password.');
-      return;
+  setError(null);
+  if (!email || !password) {
+    setError('Please enter both email and password.');
+    return;
+  }
+  try {
+    const res = await fetch('/api/user/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    
+    setAuth(data.token, data.isVerified);
+    if (!data.isVerified) {
+      navigate('/resend-verification', { replace: true });
+    } else {
+      navigate('/groups', { replace: true });
     }
-    try {
-        const res = await fetch('/api/user/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Login failed');
-        localStorage.setItem('token', data.token);
-        console.log('Logged in:', data.token);
-        // navigate('/');
-    } catch (err) {
-        if (err instanceof Error) setError(err.message);
-    }
+  } catch (err) {
+    if (err instanceof Error) setError(err.message);
+  }
   };
 
   return (

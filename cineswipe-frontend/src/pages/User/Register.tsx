@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './Style.css';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from "../../AuthContext";
 
 const Register: React.FC = () => {
   const [name, setName] = useState('');
@@ -10,46 +11,53 @@ const Register: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
+  const { setAuth } = useAuth();
 
   const handleRegister = async () => {
-    setError(null);
-    setSuccess(false);
+  setError(null);
+  setSuccess(false);
 
-    if (!name || !email || !password || !confirmPassword) {
-      setError('Please fill out all fields.');
-      return;
-    }
+  if (!name || !email || !password || !confirmPassword) {
+    setError("Please fill out all fields.");
+    return;
+  }
 
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
+  if (password !== confirmPassword) {
+    setError("Passwords do not match.");
+    return;
+  }
 
-    if (!email.includes('@')) {
-      setError('Please enter a valid email address.');
-      return;
-    }
+  if (!email.includes("@")) {
+    setError("Please enter a valid email address.");
+    return;
+  }
 
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters long.');
-      return;
-    }
+  if (password.length < 8) {
+    setError("Password must be at least 8 characters long.");
+    return;
+  }
 
-    try {
-      const res = await fetch('/api/user/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password }),
-      });
+  try {
+    const res = await fetch("/api/user/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password }),
+    });
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Registration failed');
-      localStorage.setItem('token', data.token);
-      setSuccess(true);
-    } catch (err) {
-      if (err instanceof Error) setError(err.message);
-    }
-  };
+    const data = await res.json();
+    console.log(data);
+    if (!res.ok) throw new Error(data.error || "Registration failed");
+
+    setAuth(data.token, false);
+    setSuccess(true);
+    navigate("/resend-verification", {
+      replace: true,
+      state: { message: "A verification email has been sent to your inbox." },
+    });
+  } catch (err) {
+    if (err instanceof Error) setError(err.message);
+  }
+};
 
   return (
     <div className="register-container">

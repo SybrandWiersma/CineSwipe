@@ -11,26 +11,38 @@ exports.register = async ({ email, password, name }) => {
 
     const password_hash = await bcrypt.hash(password, 10);
     const user = await User.create({ email, password_hash, name });
-    return { id: user.user_id, email: user.email };
+
+    const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '1h' });
+
+    return { token, email: user.email };
 };
 
 exports.verifyEmail = async (token) => {
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    await User.update({ is_verified: true }, { where: { user_id: decoded.id } });
-    return { success: true };
+    const userId = decoded.id;
+
+    await User.update({ is_verified: true }, { where: { user_id: userId } });
+
+    const newToken = jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: '1h' });
+
+    return {
+      token: newToken,
+      isVerified: true,
+    };
   } catch (err) {
-    console.log(err);
     throw new Error('Invalid or expired token');
   }
 };
 
 exports.resendVerificationEmail = async (email) => {
   const user = await User.findOne({ where: { email } });
+
   if (!user) throw new Error('User not found');
   if (user.is_verified) throw new Error('Email is already verified');
 
   const token = jwt.sign({id: user.user_id }, JWT_SECRET, { expiresIn: '1h' });
+
   await sendVerificationEmail(user.email, token);
   return true;
 };
@@ -41,8 +53,9 @@ exports.login = async ({ email, password }) => {
 
   const valid = await bcrypt.compare(password, user.password_hash);
   if (!valid) throw new Error('Invalid credentials');
+
   const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '1h' });
-  return token;
+  return { token, isVerified: user.is_verified };
 };
 
 exports.requestPasswordReset = async (email) => {
@@ -59,6 +72,7 @@ exports.resetPassword = async (token, newPassword) => {
     const decoded = jwt.verify(token, JWT_SECRET);
     const user = await User.findByPk(decoded.id);
     if (!user) throw new Error('User not found');
+    
     const hashedPassword = await bcrypt.hash(newPassword, 10);
     user.password_hash = hashedPassword;
     await user.save();

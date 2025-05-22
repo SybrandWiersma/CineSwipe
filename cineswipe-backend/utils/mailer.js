@@ -9,7 +9,7 @@ const transporter = nodemailer.createTransport({
 });
 
 exports.sendVerificationEmail = async (to, token) => {
-  const url = `http://localhost:3000/api/user/verify-email?token=${token}`;
+  const url = `http://localhost:5173/verify-email?token=${token}`;
 
   await transporter.sendMail({
     from: process.env.MAIL_USER,
