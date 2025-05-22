@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
+const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/mailer');
 
 const JWT_SECRET = process.env.JWT_SECRET || "geheim";
 
@@ -13,6 +14,27 @@ exports.register = async ({ email, password, name }) => {
     return { id: user.user_id, email: user.email };
 };
 
+exports.verifyEmail = async (token) => {
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    await User.update({ is_verified: true }, { where: { user_id: decoded.id } });
+    return { success: true };
+  } catch (err) {
+    console.log(err);
+    throw new Error('Invalid or expired token');
+  }
+};
+
+exports.resendVerificationEmail = async (email) => {
+  const user = await User.findOne({ where: { email } });
+  if (!user) throw new Error('User not found');
+  if (user.is_verified) throw new Error('Email is already verified');
+
+  const token = jwt.sign({id: user.user_id }, JWT_SECRET, { expiresIn: '1h' });
+  await sendVerificationEmail(user.email, token);
+  return true;
+};
+
 exports.login = async ({ email, password }) => {
   const user = await User.findOne({ where: { email } });
   if (!user) throw new Error('Invalid credentials');
@@ -23,8 +45,49 @@ exports.login = async ({ email, password }) => {
   return token;
 };
 
+exports.requestPasswordReset = async (email) => {
+  const user = await User.findOne({ where: { email } });
+  if (!user) throw new Error('User not found');
+
+  const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '15m' });
+
+  const resetLink = `http://localhost:3000/api/user/reset-password?token=${token}`;
+  await sendPasswordResetEmail(user.email, resetLink);
+};
+
+exports.resetPassword = async (token, newPassword) => {
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const user = await User.findByPk(decoded.id);
+    if (!user) throw new Error('User not found');
+    console.log(user)
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.password_hash = hashedPassword;
+    await user.save();
+
+    return true;
+  } catch (err) {
+    if (err.name === 'TokenExpiredError') {
+      throw new Error('Reset link has expired.');
+    }
+    if (err.name === 'JsonWebTokenError') {
+      throw new Error('Invalid reset link.');
+    }
+    throw err;
+  }
+};
+
 exports.getUserById = async (id) => {
   const user = await User.findByPk(id);
   if (!user) throw new Error('User not found');
-  return { id: user.user_id, email: user.email, name: user.name, is_admin: user.is_guest };
+  return { id: user.user_id, email: user.email, name: user.name, is_admin: user.is_admin };
+};
+
+exports.deleteUser = async (userId) => {
+  const user = await User.findByPk(userId);
+  if (!user) {
+    throw new Error('User not found');
+  }
+  await user.destroy();
+  return true;
 };
