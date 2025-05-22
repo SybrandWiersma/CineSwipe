@@ -1,0 +1,79 @@
+import React, { useState } from 'react';
+import './Register.css';
+import { login } from '../../services/userService';
+import { useNavigate } from 'react-router-dom';
+
+const Login: React.FC = () => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  const handleLogin = async () => {
+    setError(null);
+    if (!email || !password) {
+      setError('Please enter both email and password.');
+      return;
+    }
+
+    try {
+      const data = await login(email, password);
+      localStorage.setItem('token', data.token);
+      console.log('✅ Logged in:', data.token);
+      // navigate('/');
+    } catch (err) {
+      if (err instanceof Error) setError(err.message);
+    }
+  };
+
+  return (
+    <div className="register-container">
+      <div className="register-card">
+        <h2 style={{ textAlign: 'center', marginBottom: '1.5rem' }}>Log in</h2>
+
+        {error && <p style={{ color: 'red' }}>{error}</p>}
+
+        <input
+          type="email"
+          placeholder="Email address"
+          className="input-field"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <input
+          type="password"
+          placeholder="Password"
+          className="input-field"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <button className="button" onClick={handleLogin}>
+          LOGIN
+        </button>
+
+        <p style={{ textAlign: 'center', marginTop: '0.5rem' }}>
+          <span
+            onClick={() => navigate('/reset-password')}
+            style={{ color: '#555', cursor: 'pointer', fontSize: '0.9rem' }}
+          >
+            Forgot password?
+          </span>
+        </p>
+
+        <p style={{ textAlign: 'center', marginTop: '2rem' }}>
+          Don't have an account?{' '}
+          <span
+            onClick={() => navigate('/register')}
+            style={{ color: '#007bff', cursor: 'pointer' }}
+          >
+            Register here
+          </span>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Login;

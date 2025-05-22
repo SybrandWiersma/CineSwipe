@@ -1,53 +1,28 @@
 import React, { useState } from 'react';
 import './Register.css';
+import { register } from '../../services/userService';
+import { useNavigate } from 'react-router-dom';
 
 const Register: React.FC = () => {
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<boolean>(false);
-
-  const handleLogin = async () => {
-    setError(null);
-    setSuccess(false);
-    if (!email || !password) {
-      setError('Please enter both email and password.');
-      return;
-    }
-
-    try {
-      const res = await fetch('/api/user/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Login failed');
-      }
-
-      localStorage.setItem('token', data.token);
-      console.log('✅ Logged in:', data.token);
-      // TODO: redirect, update auth context, etc.
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-        console.error('❌ Login error:', err.message);
-      } else {
-        setError('An unknown error occurred');
-      }
-    }
-  };
+  const [success, setSuccess] = useState(false);
+  const navigate = useNavigate();
 
   const handleRegister = async () => {
     setError(null);
     setSuccess(false);
-    const name="testname";
-    // Basic validation
-    if (!name || !email || !password) {
+
+    if (!name || !email || !password || !confirmPassword) {
       setError('Please fill out all fields.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
       return;
     }
 
@@ -62,46 +37,33 @@ const Register: React.FC = () => {
     }
 
     try {
-      const res = await fetch('/api/user/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Registration failed.');
-      }
-
-      localStorage.setItem('token', data.token); // if token is returned
+      const data = await register(name, email, password);
+      localStorage.setItem('token', data.token);
       setSuccess(true);
-      console.log('✅ Registered user:', data);
-
-      // Optional: redirect or update app state
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-        console.error('❌ Registration error:', err.message);
-      } else {
-        setError('An unknown error occurred.');
-      }
+      if (err instanceof Error) setError(err.message);
     }
-  };
-
-  const handleGuestLogin = () => {
-    console.log('Inloggen als gast');
   };
 
   return (
     <div className="register-container">
       <div className="register-card">
-        
+        <h2 style={{ textAlign: 'center', marginBottom: '1.5rem' }}>Register</h2>
+
         {error && <p style={{ color: 'red' }}>{error}</p>}
         {success && <p style={{ color: 'green' }}>🎉 Registration successful!</p>}
+
+        <input
+          type="text"
+          placeholder="Your name"
+          className="input-field"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+
         <input
           type="email"
-          placeholder="email@domain.com"
+          placeholder="Email address"
           className="input-field"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -109,19 +71,33 @@ const Register: React.FC = () => {
 
         <input
           type="password"
-          placeholder="password"
+          placeholder="Password"
           className="input-field"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
 
-        <button className="button" onClick={handleLogin}>Inloggen</button>
-        <button className="button" onClick={handleRegister}>Registreren</button>
+        <input
+          type="password"
+          placeholder="Confirm Password"
+          className="input-field"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+        />
 
-        <div className="guest-login">
-          <p>Wil je niet een account aanmaken?</p>
-          <button className="button guest-button" onClick={handleGuestLogin}>Inloggen als Gast</button>
-        </div>
+        <button className="button" onClick={handleRegister}>
+          REGISTER
+        </button>
+
+        <p style={{ textAlign: 'center', marginTop: '2rem' }}>
+          Already have an account?{' '}
+          <span
+            onClick={() => navigate('/login')}
+            style={{ color: '#007bff', cursor: 'pointer' }}
+          >
+            Go back to login
+          </span>
+        </p>
       </div>
     </div>
   );
