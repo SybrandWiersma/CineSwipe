@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import './Register.css';
-import { login } from '../../services/userService';
+import './Style.css';
 import { useNavigate } from 'react-router-dom';
 
 const Login: React.FC = () => {
@@ -15,14 +14,19 @@ const Login: React.FC = () => {
       setError('Please enter both email and password.');
       return;
     }
-
     try {
-      const data = await login(email, password);
-      localStorage.setItem('token', data.token);
-      console.log('✅ Logged in:', data.token);
-      // navigate('/');
+        const res = await fetch('/api/user/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        localStorage.setItem('token', data.token);
+        console.log('Logged in:', data.token);
+        // navigate('/');
     } catch (err) {
-      if (err instanceof Error) setError(err.message);
+        if (err instanceof Error) setError(err.message);
     }
   };
 
@@ -55,7 +59,7 @@ const Login: React.FC = () => {
 
         <p style={{ textAlign: 'center', marginTop: '0.5rem' }}>
           <span
-            onClick={() => navigate('/reset-password')}
+            onClick={() => navigate('/request-reset')}
             style={{ color: '#555', cursor: 'pointer', fontSize: '0.9rem' }}
           >
             Forgot password?

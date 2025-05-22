@@ -19,7 +19,9 @@ exports.sendVerificationEmail = async (to, token) => {
   });
 };
 
-exports.sendPasswordResetEmail = async (to, resetLink) => {
+exports.sendPasswordResetEmail = async (to, token) => {
+  const resetLink = `http://localhost:5173/reset-password?token=${token}`;
+
   await transporter.sendMail({
     from: process.env.MAIL_USER,
     to,

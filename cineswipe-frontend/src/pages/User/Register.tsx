@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import './Register.css';
-import { register } from '../../services/userService';
+import './Style.css';
 import { useNavigate } from 'react-router-dom';
 
 const Register: React.FC = () => {
@@ -37,7 +36,14 @@ const Register: React.FC = () => {
     }
 
     try {
-      const data = await register(name, email, password);
+      const res = await fetch('/api/user/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Registration failed');
       localStorage.setItem('token', data.token);
       setSuccess(true);
     } catch (err) {

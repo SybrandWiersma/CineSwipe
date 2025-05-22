@@ -1,29 +1,55 @@
-import React, { useState } from 'react';
-import './Register.css';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import './Style.css';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const ResetPassword: React.FC = () => {
-  const [email, setEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const handleReset = async () => {
-    setMessage(null);
-    setError(null);
+  const token = searchParams.get('token');
 
-    if (!email) {
-      setError('Please enter your email address.');
+  useEffect(() => {
+    if (!token) {
+      setError('Invalid or missing reset token.');
+    }
+  }, [token]);
+
+  const handleReset = async () => {
+    setError(null);
+    setMessage(null);
+
+    if (!token) {
+      setError('Missing reset token.');
+      return;
+    }
+
+    if (newPassword !== confirm) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setError('Password must be at least 8 characters long.');
       return;
     }
 
     try {
-      // Replace this with actual API call
-      await new Promise((res) => setTimeout(res, 1000));
+      const res = await fetch('/api/user/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, newPassword }),
+      });
 
-      setMessage('📧 If an account exists, a reset link has been sent.');
-    } catch {
-      setError('Something went wrong. Try again later.');
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Reset failed');
+      setMessage(data.message);
+    } catch (err) {
+      if (err instanceof Error) setError(err.message);
     }
   };
 
@@ -36,15 +62,23 @@ const ResetPassword: React.FC = () => {
         {message && <p style={{ color: 'green' }}>{message}</p>}
 
         <input
-          type="email"
-          placeholder="Email address"
+          type="password"
+          placeholder="New password"
           className="input-field"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+        />
+
+        <input
+          type="password"
+          placeholder="Confirm new password"
+          className="input-field"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
         />
 
         <button className="button" onClick={handleReset}>
-          SEND RESET LINK
+          RESET PASSWORD
         </button>
 
         <p style={{ textAlign: 'center', marginTop: '2rem' }}>

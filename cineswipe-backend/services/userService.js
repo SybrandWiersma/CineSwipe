@@ -51,8 +51,7 @@ exports.requestPasswordReset = async (email) => {
 
   const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '15m' });
 
-  const resetLink = `http://localhost:3000/api/user/reset-password?token=${token}`;
-  await sendPasswordResetEmail(user.email, resetLink);
+  await sendPasswordResetEmail(user.email, token);
 };
 
 exports.resetPassword = async (token, newPassword) => {
@@ -60,7 +59,6 @@ exports.resetPassword = async (token, newPassword) => {
     const decoded = jwt.verify(token, JWT_SECRET);
     const user = await User.findByPk(decoded.id);
     if (!user) throw new Error('User not found');
-    console.log(user)
     const hashedPassword = await bcrypt.hash(newPassword, 10);
     user.password_hash = hashedPassword;
     await user.save();
