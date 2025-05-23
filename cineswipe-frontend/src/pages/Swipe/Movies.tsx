@@ -1,23 +1,32 @@
 import { useState, useEffect } from 'react';
 import { Movie } from '../../types/Movie';
 import SwipeableCard from '../../components/SwipeableCard';
-import './Movies.css'
+import './Movies.css';
+import { useAuth } from '../../AuthContext';
 
 const BASE_URL = 'api/movie/';
-
-async function fetchMovies(): Promise<Movie[]> {
-  const response = await fetch(`${BASE_URL}movies`);
-  if (!response.ok) {
-    throw new Error('Network response was not ok');
-  }
-  const data = await response.json();
-  return data.slice(0, 10);
-}
 
 export default function Movies() {
   const [movies, setMovies] = useState<Movie[] | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const { token } = useAuth();
+
+  const fetchMovies = async (): Promise<Movie[]> => {
+    const response = await fetch(`${BASE_URL}movies`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+
+    const data = await response.json();
+    return data.slice(0, 10);
+  };
 
   useEffect(() => {
     fetchMovies()
@@ -28,10 +37,12 @@ export default function Movies() {
   const handleSwipe = async (direction: string, movie: Movie) => {
     console.log(`Swiped ${direction} on ${movie.title}`);
 
-    // OPTIONAL: send swipe action to backend
     await fetch(`${BASE_URL}swipes`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify({
         imdb_id: movie.imdb_id,
         direction,

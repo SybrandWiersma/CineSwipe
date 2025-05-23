@@ -1,5 +1,6 @@
 const express = require('express');
-const auth = require('../middlewares/auth.js');
+const authMiddleware = require('../middlewares/authMiddleware.js');
+const verifiedMiddleware = require('../middlewares/verifiedMiddleware.js');
 
 const userService = require('../services/userService.js');
 
@@ -71,7 +72,7 @@ router.post('/reset-password', async (req, res) => {
   }
 });
 
-router.get('/info', auth, async (req, res) => {
+router.get('/info', authMiddleware, verifiedMiddleware, async (req, res) => {
   try {
       const user = await userService.getUserById(req.user.id);
       res.json(user);
@@ -80,7 +81,7 @@ router.get('/info', auth, async (req, res) => {
     }
 });
 
-router.delete('/delete', auth, async (req, res) => {
+router.delete('/delete', authMiddleware, async (req, res) => {
   try {
     const userId = req.user.id;
     await userService.deleteUser(userId);
