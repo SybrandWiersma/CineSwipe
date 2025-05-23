@@ -9,7 +9,8 @@ const JWT_SECRET = process.env.JWT_SECRET || "geheim";
 const testUser = {
   name: 'Test User',
   email: 'testuser@example.com',
-  password: 'test123'
+  password: 'test123',
+  is_verified: 'true'
 };
 
 jest.mock('../utils/mailer');
