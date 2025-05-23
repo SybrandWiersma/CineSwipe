@@ -5,7 +5,7 @@ const UnverifiedOnlyRoute = () => {
   const { isAuthenticated, isVerified } = useAuth();
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (isVerified) return <Navigate to="/groups" replace />; // block verified users
+  if (isVerified) return <Navigate to="/groups" replace />;
 
   return <Outlet />;
 };
