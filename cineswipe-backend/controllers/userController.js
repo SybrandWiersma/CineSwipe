@@ -1,5 +1,6 @@
 const express = require('express');
-const auth = require('../middlewares/auth.js');
+const authMiddleware = require('../middlewares/authMiddleware.js');
+const verifiedMiddleware = require('../middlewares/verifiedMiddleware.js');
 
 const userService = require('../services/userService.js');
 
@@ -9,31 +10,85 @@ router.get('/', (req, res) => {
     res.send('Hello from user controller!');
 });
 
-router.post('/login', async (req, res) => {
- try {
-    const token = await userService.login(req.body);
-    res.json({ token });
-  } catch (err) {
-    res.status(401).json({ error: err.message });
-  }
-});
-
 router.post('/register', async (req, res) => {
  try {
-    const user = await userService.register(req.body);
-    res.status(201).json(user);
+    const { token, email } = await userService.register(req.body);
+
+    await userService.resendVerificationEmail(email);
+    res.status(201).json({ token: token });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-router.get('/info', auth, async (req, res) => {
+router.get('/verify-email', async (req, res) => {
+  try {
+    const { token } = req.query;
+    const result = await userService.verifyEmail(token);
+    res.json({
+      message: 'Email verified successfully',
+      token: result.token,
+      isVerified: result.isVerified,
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/resend-verification', async (req, res) => {
+  try {
+    await userService.resendVerificationEmail(req.body.email);
+    res.json({ message: 'Verification email resent' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/login', async (req, res) => {
+  try {
+    const { token, isVerified } = await userService.login(req.body);
+    res.json({ token, isVerified });
+  } catch (err) {
+    res.status(401).json({ error: err.message });
+  }
+});
+
+router.post('/request-password-reset', async (req, res) => {
+  try {
+    await userService.requestPasswordReset(req.body.email);
+    res.json({ message: 'Password reset email sent' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/reset-password', async (req, res) => {
+  const { token, newPassword } = req.body;
+  try {
+    await userService.resetPassword(token, newPassword);
+    res.json({ message: 'Password reset successful' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.get('/info', authMiddleware, verifiedMiddleware, async (req, res) => {
   try {
       const user = await userService.getUserById(req.user.id);
       res.json(user);
     } catch (err) {
       res.status(404).json({ error: err.message });
     }
+});
+
+router.delete('/delete', authMiddleware, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    await userService.deleteUser(userId);
+    res.json({ message: 'User deleted successfully' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 module.exports = router;

@@ -1,9 +1,13 @@
 const express = require('express');
 const router = express.Router();
+
+const authMiddleware = require('../middlewares/authMiddleware.js');
+const verifiedMiddleware = require('../middlewares/verifiedMiddleware.js');
+
 const { Movie } = require('../models/index.js');
 const { syncMoviesImdb, syncMoviesTmdb } = require('../services/movieService.js')
 
-router.get('/movies', async (req, res) => {
+router.get('/movies', authMiddleware, verifiedMiddleware, async (req, res) => {
   try {
     const movies = await Movie.findAll(); 
     res.json(movies);  
