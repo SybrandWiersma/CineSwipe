@@ -23,11 +23,11 @@ export default function GroupPage(){
         <div className="container-div">
             <h3>Groeppagina</h3>
             <div style={{display: "block"}}>
-                <button id="back-button"  onClick={() => navigate("/")}>
-                    <img className="back-button-hover" src="../public/🦆 icon _arrow left_.png"/>
+                <button id="back-button"  onClick={() => navigate(-2)}>
+                    <img className="back-button-hover" src="../../../public/🦆%20icon%20_arrow%20left_.png"/>
                 </button>
                 <button id="settings-button" onClick={() => {alert('Button clicked!')}}>
-                    <img className="back-button-hover" src="../public/🦆 icon _cog_.png"/>
+                    <img className="back-button-hover" src="../../../public/🦆%20icon%20_cog_.png"/>
                 </button>
                 <p style={{float: "right", color: "red"}}>#{groupcode}</p>
 

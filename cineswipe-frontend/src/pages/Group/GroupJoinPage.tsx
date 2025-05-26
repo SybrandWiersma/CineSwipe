@@ -8,11 +8,13 @@ import { useNavigate } from 'react-router-dom';
 export default function GroupJoinPage(){
     const navigate = useNavigate();
 
-    function handleSubmit(event : any) {
+    function handleSubmit(e?: any) {
 
+
+        console.log(e)
         // doe dingen met groepscode
 
-        navigate('/grouppage')
+        navigate('/group-page')
     }
 
     return (
@@ -20,7 +22,7 @@ export default function GroupJoinPage(){
             <h3>Groep deelnemen</h3>
             <div style={{display: "block"}}>
                 <button id="back-button" onClick={() => {alert('Button clicked!')}}>
-                    <img className="back-button-hover" src="../public/🦆 icon _arrow left_.png" alt="back btn"/>
+                    <img className="back-button-hover" src="../../../public/🦆%20icon%20_arrow%20left_.png" alt="back btn"/>
                 </button>
             </div>
             <form onSubmit={handleSubmit}>
