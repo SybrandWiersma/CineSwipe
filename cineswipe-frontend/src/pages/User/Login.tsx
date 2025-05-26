@@ -10,30 +10,33 @@ const Login: React.FC = () => {
   const navigate = useNavigate();
   const { setAuth } = useAuth();
 
-  const handleLogin = async () => {
-  setError(null);
-  if (!email || !password) {
-    setError('Please enter both email and password.');
-    return;
-  }
-  try {
-    const res = await fetch('/api/user/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Login failed');
-    
-    setAuth(data.token, data.isVerified);
-    if (!data.isVerified) {
-      navigate('/resend-verification', { replace: true });
-    } else {
-      navigate('/groups', { replace: true });
+  const handleLogin = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setError(null);
+
+    if (!email || !password) {
+      setError('Please enter both email and password.');
+      return;
     }
-  } catch (err) {
-    if (err instanceof Error) setError(err.message);
-  }
+
+    try {
+      const res = await fetch('/api/user/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Login failed');
+
+      setAuth(data.token, data.isVerified);
+      if (!data.isVerified) {
+        navigate('/resend-verification', { replace: true });
+      } else {
+        navigate('/groups', { replace: true });
+      }
+    } catch (err) {
+      if (err instanceof Error) setError(err.message);
+    }
   };
 
   return (
@@ -43,25 +46,27 @@ const Login: React.FC = () => {
 
         {error && <p style={{ color: 'red' }}>{error}</p>}
 
-        <input
-          type="email"
-          placeholder="Email address"
-          className="input-field"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <form onSubmit={handleLogin}>
+          <input
+            type="email"
+            placeholder="Email address"
+            className="input-field"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
 
-        <input
-          type="password"
-          placeholder="Password"
-          className="input-field"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+          <input
+            type="password"
+            placeholder="Password"
+            className="input-field"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
 
-        <button className="button" onClick={handleLogin}>
-          LOGIN
-        </button>
+          <button type="submit" className="button">
+            LOGIN
+          </button>
+        </form>
 
         <p style={{ textAlign: 'center', marginTop: '0.5rem' }}>
           <span

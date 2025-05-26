@@ -8,7 +8,8 @@ const RequestReset: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  const handleRequest = async () => {
+  const handleRequest = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setMessage(null);
     setError(null);
 
@@ -25,7 +26,6 @@ const RequestReset: React.FC = () => {
       });
 
       const data = await res.json();
-
       if (!res.ok) throw new Error(data.error || 'Request failed');
 
       setMessage(data.message);
@@ -42,17 +42,19 @@ const RequestReset: React.FC = () => {
         {error && <p style={{ color: 'red' }}>{error}</p>}
         {message && <p style={{ color: 'green' }}>{message}</p>}
 
-        <input
-          type="email"
-          placeholder="Email address"
-          className="input-field"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <form onSubmit={handleRequest}>
+          <input
+            type="email"
+            placeholder="Email address"
+            className="input-field"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
 
-        <button className="button" onClick={handleRequest}>
-          SEND RESET LINK
-        </button>
+          <button type="submit" className="button">
+            SEND RESET LINK
+          </button>
+        </form>
 
         <p style={{ textAlign: 'center', marginTop: '2rem' }}>
           <span

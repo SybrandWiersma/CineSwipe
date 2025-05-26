@@ -18,7 +18,8 @@ const ResetPassword: React.FC = () => {
     }
   }, [token]);
 
-  const handleReset = async () => {
+  const handleReset = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setError(null);
     setMessage(null);
 
@@ -61,25 +62,27 @@ const ResetPassword: React.FC = () => {
         {error && <p style={{ color: 'red' }}>{error}</p>}
         {message && <p style={{ color: 'green' }}>{message}</p>}
 
-        <input
-          type="password"
-          placeholder="New password"
-          className="input-field"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-        />
+        <form onSubmit={handleReset}>
+          <input
+            type="password"
+            placeholder="New password"
+            className="input-field"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+          />
 
-        <input
-          type="password"
-          placeholder="Confirm new password"
-          className="input-field"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-        />
+          <input
+            type="password"
+            placeholder="Confirm new password"
+            className="input-field"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+          />
 
-        <button className="button" onClick={handleReset}>
-          RESET PASSWORD
-        </button>
+          <button type="submit" className="button">
+            RESET PASSWORD
+          </button>
+        </form>
 
         <p style={{ textAlign: 'center', marginTop: '2rem' }}>
           <span

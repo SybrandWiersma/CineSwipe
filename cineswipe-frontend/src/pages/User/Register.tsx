@@ -13,51 +13,51 @@ const Register: React.FC = () => {
   const navigate = useNavigate();
   const { setAuth } = useAuth();
 
-  const handleRegister = async () => {
-  setError(null);
-  setSuccess(false);
+  const handleRegister = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setError(null);
+    setSuccess(false);
 
-  if (!name || !email || !password || !confirmPassword) {
-    setError("Please fill out all fields.");
-    return;
-  }
+    if (!name || !email || !password || !confirmPassword) {
+      setError("Please fill out all fields.");
+      return;
+    }
 
-  if (password !== confirmPassword) {
-    setError("Passwords do not match.");
-    return;
-  }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
 
-  if (!email.includes("@")) {
-    setError("Please enter a valid email address.");
-    return;
-  }
+    if (!email.includes("@")) {
+      setError("Please enter a valid email address.");
+      return;
+    }
 
-  if (password.length < 8) {
-    setError("Password must be at least 8 characters long.");
-    return;
-  }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
 
-  try {
-    const res = await fetch("/api/user/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password }),
-    });
+    try {
+      const res = await fetch("/api/user/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
+      });
 
-    const data = await res.json();
-    console.log(data);
-    if (!res.ok) throw new Error(data.error || "Registration failed");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Registration failed");
 
-    setAuth(data.token, false);
-    setSuccess(true);
-    navigate("/resend-verification", {
-      replace: true,
-      state: { message: "A verification email has been sent to your inbox." },
-    });
-  } catch (err) {
-    if (err instanceof Error) setError(err.message);
-  }
-};
+      setAuth(data.token, false);
+      setSuccess(true);
+      navigate("/resend-verification", {
+        replace: true,
+        state: { message: "A verification email has been sent to your inbox." },
+      });
+    } catch (err) {
+      if (err instanceof Error) setError(err.message);
+    }
+  };
 
   return (
     <div className="register-container">
@@ -67,41 +67,43 @@ const Register: React.FC = () => {
         {error && <p style={{ color: 'red' }}>{error}</p>}
         {success && <p style={{ color: 'green' }}>🎉 Registration successful!</p>}
 
-        <input
-          type="text"
-          placeholder="Your name"
-          className="input-field"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
+        <form onSubmit={handleRegister}>
+          <input
+            type="text"
+            placeholder="Your name"
+            className="input-field"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
 
-        <input
-          type="email"
-          placeholder="Email address"
-          className="input-field"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+          <input
+            type="email"
+            placeholder="Email address"
+            className="input-field"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
 
-        <input
-          type="password"
-          placeholder="Password"
-          className="input-field"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+          <input
+            type="password"
+            placeholder="Password"
+            className="input-field"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
 
-        <input
-          type="password"
-          placeholder="Confirm Password"
-          className="input-field"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-        />
+          <input
+            type="password"
+            placeholder="Confirm Password"
+            className="input-field"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
 
-        <button className="button" onClick={handleRegister}>
-          REGISTER
-        </button>
+          <button type="submit" className="button">
+            REGISTER
+          </button>
+        </form>
 
         <p style={{ textAlign: 'center', marginTop: '2rem' }}>
           Already have an account?{' '}

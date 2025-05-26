@@ -6,7 +6,8 @@ const ResendVerification: React.FC = () => {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const handleResend = async () => {
+  const handleResend = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setMessage(null);
     setError(null);
 
@@ -38,17 +39,19 @@ const ResendVerification: React.FC = () => {
         {message && <p style={{ color: 'green' }}>{message}</p>}
         {error && <p style={{ color: 'red' }}>{error}</p>}
 
-        <input
-          type="email"
-          placeholder="Email address"
-          className="input-field"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <form onSubmit={handleResend}>
+          <input
+            type="email"
+            placeholder="Email address"
+            className="input-field"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
 
-        <button className="button" onClick={handleResend}>
-          RESEND EMAIL
-        </button>
+          <button type="submit" className="button">
+            RESEND EMAIL
+          </button>
+        </form>
       </div>
     </div>
   );
