@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
-import './App.css'
-import Movies from './Movies';
-import ErrorBoundary from './ErrorBoundry';
+import './AppLayout.css'
+import {Outlet} from 'react-router-dom';
+import ErrorBoundary from '../components/ErrorBoundry';
 
 function App() {
   return (
@@ -9,7 +9,7 @@ function App() {
       <h1>CineSwipe</h1>
       <ErrorBoundary>
         <Suspense fallback={<div>Loading...</div>}>
-          <Movies />
+          <Outlet />
         </Suspense>
       </ErrorBoundary>
     </>

@@ -9,8 +9,11 @@ const JWT_SECRET = process.env.JWT_SECRET || "geheim";
 const testUser = {
   name: 'Test User',
   email: 'testuser@example.com',
-  password: 'test123'
+  password: 'test123',
+  is_verified: 'true'
 };
+
+jest.mock('../utils/mailer');
 
 beforeEach(async () => {
   await User.destroy({ where: {} });
@@ -26,10 +29,8 @@ describe('User Endpoints (Integration)', () => {
       const res = await request(app)
         .post('/api/user/register')
         .send(testUser);
-
       expect(res.statusCode).toBe(201);
-      expect(res.body).toHaveProperty('id');
-      expect(res.body.email).toBe(testUser.email);
+      expect(res.body).toHaveProperty('token');
     });
 
     it('should fail with duplicate email', async () => {

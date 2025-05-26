@@ -1,0 +1,46 @@
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { lazy } from "react";
+import PublicRoute from "./PublicRoute";
+import UnverifiedOnlyRoute from "./UnverifiedOnlyRoute";
+import PrivateRoute from "./PrivateRoute";
+
+const AppLayout = lazy(() => import("../pages/AppLayout"));
+const Login = lazy(() => import("../pages/User/Login"));
+const Register = lazy(() => import("../pages/User/Register"));
+const RequestReset = lazy(() => import("../pages/User/RequestReset"));
+const ResetPassword = lazy(() => import("../pages/User/ResetPassword"));
+const ResendVerification = lazy(() => import("../pages/User/ResendVerification"));
+const VerifyEmail = lazy(() => import("../pages/User/VerifyEmail"));
+
+const GroupOverview = lazy(() => import("../pages/Group/GroupOverview"));
+
+const AppRoutes = () => {
+  return (
+    <Router>
+      <Routes>
+        <Route path="/" element={<AppLayout />}>
+
+          <Route element={<PublicRoute />}>
+            <Route path="login" element={<Login />} />
+            <Route path="register" element={<Register />} />
+            <Route path="request-reset" element={<RequestReset />} />
+            <Route path="reset-password" element={<ResetPassword />} />
+          </Route>
+
+          <Route path="verify-email" element={<VerifyEmail />} />
+
+          <Route element={<UnverifiedOnlyRoute />}>
+            <Route path="resend-verification" element={<ResendVerification />} />
+          </Route>
+
+          <Route element={<PrivateRoute />}>
+            <Route path="groups" element={<GroupOverview />} />
+          </Route>
+
+        </Route>
+      </Routes>
+    </Router>
+  );
+};
+
+export default AppRoutes;
