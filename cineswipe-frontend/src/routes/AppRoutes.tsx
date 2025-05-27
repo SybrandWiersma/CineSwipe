@@ -13,6 +13,8 @@ const ResendVerification = lazy(() => import("../pages/User/ResendVerification")
 const VerifyEmail = lazy(() => import("../pages/User/VerifyEmail"));
 
 const GroupOverview = lazy(() => import("../pages/Group/GroupOverview"));
+const GroupJoinPage = lazy(() => import("../pages/Group/GroupJoinPage.tsx"));
+const GroupPage = lazy(() => import("../pages/Group/GroupPage.tsx"));
 
 const AppRoutes = () => {
   return (
@@ -25,6 +27,8 @@ const AppRoutes = () => {
             <Route path="register" element={<Register />} />
             <Route path="request-reset" element={<RequestReset />} />
             <Route path="reset-password" element={<ResetPassword />} />
+
+
           </Route>
 
           <Route path="verify-email" element={<VerifyEmail />} />
@@ -35,6 +39,8 @@ const AppRoutes = () => {
 
           <Route element={<PrivateRoute />}>
             <Route path="groups" element={<GroupOverview />} />
+            <Route path="group-join" element={<GroupJoinPage/>} />
+            <Route path="group-page" element={<GroupPage/>} />
           </Route>
 
         </Route>
