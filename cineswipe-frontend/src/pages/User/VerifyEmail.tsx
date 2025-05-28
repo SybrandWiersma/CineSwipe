@@ -8,7 +8,8 @@ const VerifyEmail: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { isAuthenticated, isVerified, setAuth } = useAuth();
+  const { isAuthenticated, isVerified, checkAuth } = useAuth();
+
   const tokenParam = searchParams.get("token");
 
   useEffect(() => {
@@ -19,23 +20,22 @@ const VerifyEmail: React.FC = () => {
       }
 
       try {
-        const res = await fetch(`/api/user/verify-email?token=${tokenParam}`);
+        const res = await fetch(`/api/user/verify-email?token=${tokenParam}`, {
+          credentials: "include",
+        });
         const data = await res.json();
 
         if (!res.ok) throw new Error(data.error || "Verification failed");
 
-        if (data.token) {
-          setAuth(data.token, true);
-        }
-
         setMessage(data.message || "Email verified successfully.");
+        await checkAuth();
       } catch (err) {
         if (err instanceof Error) setError(err.message);
       }
     };
 
     verify();
-  }, [tokenParam, setAuth]);
+  }, [tokenParam, checkAuth]);
 
   const renderButton = () => {
     if (!isAuthenticated) {

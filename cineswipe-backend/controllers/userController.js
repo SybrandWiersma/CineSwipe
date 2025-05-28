@@ -1,7 +1,6 @@
 const express = require('express');
 const authMiddleware = require('../middlewares/authMiddleware.js');
 const verifiedMiddleware = require('../middlewares/verifiedMiddleware.js');
-
 const userService = require('../services/userService.js');
 
 const router = express.Router();
@@ -11,34 +10,17 @@ router.get('/', (req, res) => {
 });
 
 router.post('/register', async (req, res) => {
- try {
+  try {
     const { token, email } = await userService.register(req.body);
 
     await userService.resendVerificationEmail(email);
-    res.status(201).json({ token: token });
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-router.get('/verify-email', async (req, res) => {
-  try {
-    const { token } = req.query;
-    const result = await userService.verifyEmail(token);
-    res.json({
-      message: 'Email verified successfully',
-      token: result.token,
-      isVerified: result.isVerified,
+    res.cookie('token', token, {
+      httpOnly: true,
+      sameSite: 'Strict',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 1000,
     });
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-router.post('/resend-verification', async (req, res) => {
-  try {
-    await userService.resendVerificationEmail(req.body.email);
-    res.json({ message: 'Verification email resent' });
+    res.status(201).json({ isVerified: false });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -46,10 +28,53 @@ router.post('/resend-verification', async (req, res) => {
 
 router.post('/login', async (req, res) => {
   try {
-    const { token, isVerified } = await userService.login(req.body);
-    res.json({ token, isVerified });
+    const { token, isVerified, isAdmin, isGuest } = await userService.login(req.body);
+
+    res.cookie('token', token, {
+      httpOnly: true,
+      sameSite: 'Strict',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 1000,
+    });
+
+    res.json({ isVerified, isAdmin, isGuest });
   } catch (err) {
     res.status(401).json({ error: err.message });
+  }
+});
+
+router.get('/verify-email', async (req, res) => {
+  try {
+    const { token, isVerified } = await userService.verifyEmail(req.query.token);
+
+    res.cookie('token', token, {
+      httpOnly: true,
+      sameSite: 'Strict',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 1000,
+    });
+
+    res.json({
+      message: 'Email verified successfully',
+      isVerified,
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/logout', (req, res) => {
+  res.clearCookie('token');
+  res.json({ message: 'Logged out' });
+});
+
+
+router.post('/resend-verification', async (req, res) => {
+  try {
+    await userService.resendVerificationEmail(req.body.email);
+    res.json({ message: 'Verification email resent' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 });
 

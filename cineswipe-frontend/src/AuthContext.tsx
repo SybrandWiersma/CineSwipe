@@ -1,71 +1,65 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 
 interface AuthContextType {
-  token: string | null;
-  isVerified: boolean;
   isAuthenticated: boolean;
-  setAuth: (token: string, isVerified: boolean) => void;
+  isVerified: boolean;
+  isAdmin: boolean;
+  isGuest: boolean;
   logout: () => void;
+  checkAuth: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-let logoutTimer: ReturnType<typeof setTimeout> | null = null;
-
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem("token"));
-  const [isVerified, setIsVerified] = useState(() => localStorage.getItem("isVerified") === "true");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
 
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("isVerified");
-    setToken(null);
-    setIsVerified(false);
-    console.log(logoutTimer);
-    if (logoutTimer) {
-      clearTimeout(logoutTimer);
-      logoutTimer = null;
-    }
-  };
-
-  const setAuth = (newToken: string, verified: boolean) => {
-    localStorage.setItem("token", newToken);
-    localStorage.setItem("isVerified", verified.toString());
-    setToken(newToken);
-    setIsVerified(verified);
-    scheduleAutoLogout(newToken);
-  };
-
-  const scheduleAutoLogout = (jwt: string) => {
+  const checkAuth = async () => {
     try {
-      const payload = JSON.parse(atob(jwt.split(".")[1]));
-      const expiryTime = payload.exp * 1000;
-      const currentTime = Date.now();
-      const timeout = expiryTime - currentTime;
+      const res = await fetch('/api/user/info', {
+        credentials: 'include',
+      });
 
-      if (timeout <= 0) {
-        logout();
-      } else {
-        if (logoutTimer) clearTimeout(logoutTimer);
-        logoutTimer = setTimeout(logout, timeout);
-      }
-    } catch (e) {
-      console.error("Failed to decode JWT", e);
-      logout(); // fallback in case token is invalid
+      if (!res.ok) throw new Error('Unauthorized');
+
+      const data = await res.json();
+
+      setIsAuthenticated(true);
+      setIsVerified(data.is_verified);
+      setIsAdmin(data.is_admin);
+      setIsGuest(data.is_guest);
+    } catch {
+      logout();
     }
   };
 
-  useEffect(() => {
-    if (token) {
-      scheduleAutoLogout(token);
+  const logout = async () => {
+    try {
+      await fetch('/api/user/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch {
+      console.warn('Logout request failed silently');
     }
-  }, [token]);
-
-  const isAuthenticated = !!token;
+    setIsAuthenticated(false);
+    setIsVerified(false);
+    setIsAdmin(false);
+    setIsGuest(false);
+  };
 
   return (
-    <AuthContext.Provider value={{ token, isVerified, isAuthenticated, setAuth, logout }}>
+    <AuthContext.Provider value={{
+      isAuthenticated,
+      isVerified,
+      isAdmin,
+      isGuest,
+      logout,
+      checkAuth
+    }}>
       {children}
     </AuthContext.Provider>
   );

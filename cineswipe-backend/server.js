@@ -3,9 +3,13 @@ const groupController = require('./controllers/groupController.js');
 const matchSessionController = require('./controllers/matchSessionController.js');
 const movieController = require('./controllers/movieController.js');
 
+const cookieParser = require('cookie-parser');
+
 const express = require('express')
 const server = express()
 const port = 3000
+
+server.use(cookieParser());
 
 server.get('/', (req, res) => {
   res.send('Backend running!');

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import './Style.css';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from "../../AuthContext";
+import { useAuth } from '../../AuthContext';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
-  const { setAuth } = useAuth();
+  const { checkAuth } = useAuth();
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -23,12 +23,14 @@ const Login: React.FC = () => {
       const res = await fetch('/api/user/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
+      await checkAuth();
       const data = await res.json();
+
       if (!res.ok) throw new Error(data.error || 'Login failed');
 
-      setAuth(data.token, data.isVerified);
       if (!data.isVerified) {
         navigate('/resend-verification', { replace: true });
       } else {
@@ -84,6 +86,16 @@ const Login: React.FC = () => {
             style={{ color: '#007bff', cursor: 'pointer' }}
           >
             Register here
+          </span>
+        </p>
+
+        <p style={{ textAlign: 'center', marginTop: '1rem' }}>
+          Don't want to make an account?{' '}
+          <span
+            onClick={() => navigate('/guest-login')}
+            style={{ color: '#007bff', cursor: 'pointer' }}
+          >
+            Login as Guest
           </span>
         </p>
       </div>

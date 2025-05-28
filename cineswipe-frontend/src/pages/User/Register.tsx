@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './Style.css';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from "../../AuthContext";
+import { useAuth } from '../../AuthContext';
 
 const Register: React.FC = () => {
   const [name, setName] = useState('');
@@ -11,7 +11,7 @@ const Register: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
-  const { setAuth } = useAuth();
+  const { checkAuth } = useAuth();
 
   const handleRegister = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -42,13 +42,14 @@ const Register: React.FC = () => {
       const res = await fetch("/api/user/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ name, email, password }),
       });
+      await checkAuth();
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Registration failed");
 
-      setAuth(data.token, false);
       setSuccess(true);
       navigate("/resend-verification", {
         replace: true,

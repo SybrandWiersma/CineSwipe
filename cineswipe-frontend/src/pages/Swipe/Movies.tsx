@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Movie } from '../../types/Movie';
 import SwipeableCard from '../../components/SwipeableCard';
 import './Movies.css';
-import { useAuth } from '../../AuthContext';
 
 const BASE_URL = 'api/movie/';
 
@@ -10,18 +9,14 @@ export default function Movies() {
   const [movies, setMovies] = useState<Movie[] | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const { token } = useAuth();
 
   const fetchMovies = async (): Promise<Movie[]> => {
     const response = await fetch(`${BASE_URL}movies`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
+      credentials: 'include',
     });
 
     if (!response.ok) {
-      throw new Error('Network response was not ok');
+      throw new Error('Failed to fetch movies');
     }
 
     const data = await response.json();
@@ -39,8 +34,8 @@ export default function Movies() {
 
     await fetch(`${BASE_URL}swipes`, {
       method: 'POST',
+      credentials: 'include',
       headers: {
-        'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
