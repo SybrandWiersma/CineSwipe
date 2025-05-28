@@ -5,6 +5,7 @@ interface AuthContextType {
   isVerified: boolean;
   isAdmin: boolean;
   isGuest: boolean;
+  user: { name: string; email: string } | null;
   logout: () => void;
   checkAuth: () => Promise<void>;
 }
@@ -16,6 +17,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isVerified, setIsVerified] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isGuest, setIsGuest] = useState(false);
+  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
 
   const checkAuth = async () => {
     try {
@@ -31,6 +33,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsVerified(data.is_verified);
       setIsAdmin(data.is_admin);
       setIsGuest(data.is_guest);
+      setUser({ name: data.name, email: data.email });
     } catch {
       logout();
     }
@@ -49,6 +52,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsVerified(false);
     setIsAdmin(false);
     setIsGuest(false);
+    setUser(null);   
   };
 
   return (
@@ -57,6 +61,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isVerified,
       isAdmin,
       isGuest,
+      user,
       logout,
       checkAuth
     }}>

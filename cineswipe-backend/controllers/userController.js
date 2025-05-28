@@ -97,7 +97,7 @@ router.post('/reset-password', async (req, res) => {
   }
 });
 
-router.get('/info', authMiddleware, verifiedMiddleware, async (req, res) => {
+router.get('/info', authMiddleware, async (req, res) => {
   try {
       const user = await userService.getUserById(req.user.id);
       res.json(user);
