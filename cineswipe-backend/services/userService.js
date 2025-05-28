@@ -14,7 +14,7 @@ exports.register = async ({ email, password, name }) => {
 
   const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '1h' });
 
-  return { token, email: user.email };
+  return { token, user };
 };
 
 exports.login = async ({ email, password }) => {
@@ -26,12 +26,7 @@ exports.login = async ({ email, password }) => {
 
   const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '1h' });
 
-  return {
-    token,
-    isVerified: user.is_verified,
-    isAdmin: user.is_admin,
-    isGuest: user.is_guest,
-  };
+  return token;
 };
 
 exports.verifyEmail = async (token) => {

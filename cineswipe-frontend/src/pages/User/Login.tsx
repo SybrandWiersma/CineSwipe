@@ -8,7 +8,7 @@ const Login: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
-  const { checkAuth } = useAuth();
+  const { checkAuth, isVerified } = useAuth();
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -26,12 +26,12 @@ const Login: React.FC = () => {
         credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
-      await checkAuth();
       const data = await res.json();
-
       if (!res.ok) throw new Error(data.error || 'Login failed');
 
-      if (!data.isVerified) {
+      await checkAuth();
+
+      if (!isVerified) {
         navigate('/resend-verification', { replace: true });
       } else {
         navigate('/groups', { replace: true });

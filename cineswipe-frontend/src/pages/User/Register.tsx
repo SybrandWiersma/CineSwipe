@@ -45,10 +45,10 @@ const Register: React.FC = () => {
         credentials: "include",
         body: JSON.stringify({ name, email, password }),
       });
-      await checkAuth();
-
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Registration failed");
+
+      await checkAuth();
 
       setSuccess(true);
       navigate("/resend-verification", {

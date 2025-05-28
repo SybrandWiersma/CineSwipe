@@ -11,16 +11,16 @@ router.get('/', (req, res) => {
 
 router.post('/register', async (req, res) => {
   try {
-    const { token, email } = await userService.register(req.body);
-
-    await userService.resendVerificationEmail(email);
+    const { token, user } = await userService.register(req.body);
+    
+    await userService.resendVerificationEmail(user.email);
     res.cookie('token', token, {
       httpOnly: true,
       sameSite: 'Strict',
       secure: process.env.NODE_ENV === 'production',
       maxAge: 60 * 60 * 1000,
     });
-    res.status(201).json({ isVerified: false });
+    res.status(201).json({ message: 'User registered successfully' });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -28,7 +28,7 @@ router.post('/register', async (req, res) => {
 
 router.post('/login', async (req, res) => {
   try {
-    const { token, isVerified, isAdmin, isGuest } = await userService.login(req.body);
+    const token = await userService.login(req.body);
 
     res.cookie('token', token, {
       httpOnly: true,
@@ -36,8 +36,7 @@ router.post('/login', async (req, res) => {
       secure: process.env.NODE_ENV === 'production',
       maxAge: 60 * 60 * 1000,
     });
-
-    res.json({ isVerified, isAdmin, isGuest });
+    res.json({ message: 'Logged in' });
   } catch (err) {
     res.status(401).json({ error: err.message });
   }
