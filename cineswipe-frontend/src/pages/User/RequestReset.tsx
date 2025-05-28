@@ -22,6 +22,7 @@ const RequestReset: React.FC = () => {
       const res = await fetch('/api/user/request-password-reset', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email }),
       });
 

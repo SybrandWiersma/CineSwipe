@@ -20,6 +20,7 @@ const ResendVerification: React.FC = () => {
       const res = await fetch('/api/user/resend-verification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email }),
       });
 
