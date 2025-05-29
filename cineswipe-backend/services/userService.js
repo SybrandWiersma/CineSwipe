@@ -2,7 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
 const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/mailer');
-const { generateTokens, verifyRefreshToken } = require('../utils/auth.js');
+const { generateTokens, verifyRefreshToken, generateGuestToken, verifyGuestToken } = require('../utils/auth.js');
 
 const JWT_SECRET = process.env.JWT_SECRET || "geheim";
 
@@ -157,5 +157,41 @@ exports.loginGuest = async ({ name, groupCode }) => {
   });
 
   const { token, refreshToken, csrfToken } = generateTokens(user.user_id);
+  const guestToken = generateGuestToken(user.user_id);
+
+  return { token, refreshToken, csrfToken, guestToken };
+};
+
+exports.restoreGuestSession = async (guestToken) => {
+  let decoded;
+  try {
+    decoded = verifyGuestToken(guestToken);
+  } catch (err) {
+    throw new Error('Invalid or expired guest token');
+  }
+
+  if (decoded.type !== 'guest') {
+    throw new Error('Not a guest token');
+  }
+
+  const user = await User.findByPk(decoded.id);
+  if (!user || !user.is_guest) {
+    throw new Error('Guest user not found');
+  }
+
+  const { token, refreshToken, csrfToken } = generateTokens(user.user_id);
   return { token, refreshToken, csrfToken };
+};
+
+exports.checkGuestRestore = async (guestToken) => {
+  if (!guestToken) return { valid: false };
+
+  const decoded = verifyGuestToken(guestToken);
+    
+  if (decoded.type !== 'guest') throw new Error('Not a guest token');
+
+  const user = await User.findByPk(decoded.id);
+  if (!user || !user.is_guest) throw new Error('Guest user not found');
+
+  return { valid: true, name: user.name, };
 };

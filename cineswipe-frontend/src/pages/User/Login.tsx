@@ -3,6 +3,7 @@ import './Style.css';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
 import { loginUser } from '../../services/authService';
+import GuestRestoreBanner from '../../components/GuestRestoreBanner';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -92,7 +93,9 @@ const Login: React.FC = () => {
           </span>
         </p>
       </div>
+      <GuestRestoreBanner />
     </div>
+    
   );
 };
 

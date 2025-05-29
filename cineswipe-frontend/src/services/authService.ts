@@ -98,3 +98,23 @@ export async function loginGuest(name: string, groupCode: string) {
     throw new Error(extractAxiosErrorMessage(err));
   }
 }
+
+export async function checkGuestRestore(): Promise<{ valid: boolean; name?: string }> {
+  try {
+    const response = await axios.post('/user/guest-restore-check');
+    return response.data;
+  } catch (err) {
+    throw new Error(extractAxiosErrorMessage(err));
+  }
+}
+
+export async function restoreGuestSession(): Promise<void> {
+  try {
+    const response = await axios.post('/user/guest-restore');
+    return response.data;
+  } catch (err) {
+    throw new Error(extractAxiosErrorMessage(err));
+  }
+}
+
+
