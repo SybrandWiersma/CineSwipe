@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import './Style.css';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
+import { registerUser } from '../../services/authService';
 
 const Register: React.FC = () => {
   const [name, setName] = useState('');
@@ -39,15 +40,7 @@ const Register: React.FC = () => {
     }
 
     try {
-      const res = await fetch("/api/user/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ name, email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Registration failed");
-
+      await registerUser(name, email, password);
       await checkAuth();
 
       setSuccess(true);

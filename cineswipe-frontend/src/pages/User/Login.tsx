@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import './Style.css';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
+import { loginUser } from '../../services/authService';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -20,15 +21,7 @@ const Login: React.FC = () => {
     }
 
     try {
-      const res = await fetch('/api/user/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Login failed');
-
+      await loginUser(email, password);
       await checkAuth();
 
       if (!isVerified) {

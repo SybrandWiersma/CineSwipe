@@ -13,7 +13,7 @@ exports.register = async ({ email, password, name }) => {
   const password_hash = await bcrypt.hash(password, 10);
   const user = await User.create({ email, password_hash, name });
 
-  const { token, refreshToken } = generateTokens(user.user_id);
+  const { token, refreshToken, csrfToken } = generateTokens(user.user_id);
 
   try {
     await sendVerificationEmail(user.email, token);
@@ -22,7 +22,7 @@ exports.register = async ({ email, password, name }) => {
     throw new Error('Failed to send verification email. Please try again.');
   }
 
-  return { token, refreshToken, user };
+  return { token, refreshToken, csrfToken, user };
 };
 
 exports.login = async ({ email, password }) => {
@@ -31,10 +31,10 @@ exports.login = async ({ email, password }) => {
 
   const valid = await bcrypt.compare(password, user.password_hash);
   if (!valid) throw new Error('Invalid credentials');
-  
-  const { token, refreshToken } = generateTokens(user.user_id);
 
-  return { token, refreshToken };
+  const { token, refreshToken, csrfToken } = generateTokens(user.user_id);
+
+  return { token, refreshToken, csrfToken };
 };
 
 exports.refreshSession = async (refreshToken) => {
@@ -50,8 +50,8 @@ exports.refreshSession = async (refreshToken) => {
   const user = await User.findByPk(decoded.id);
   if (!user) throw new Error('User not found');
 
-  const { token: newToken } = generateTokens(user.user_id);
-  return { token: newToken, refreshToken };
+  const { token: newToken, csrfToken: newCsrfToken } = generateTokens(user.user_id);
+  return { token: newToken, refreshToken, csrfToken: newCsrfToken };
 };
 
 exports.verifyEmail = async (token) => {
@@ -61,9 +61,9 @@ exports.verifyEmail = async (token) => {
 
     await User.update({ is_verified: true }, { where: { user_id: userId } });
 
-    const { token: newToken, refreshToken } = generateTokens(userId);
+    const { token: newToken, refreshToken, csrfToken } = generateTokens(userId);
 
-    return {token: newToken, refreshToken};
+    return {token: newToken, refreshToken, csrfToken};
   } catch (err) {
     throw new Error('Invalid or expired token');
   }
@@ -84,6 +84,7 @@ exports.resendVerificationEmail = async (email) => {
 exports.requestPasswordReset = async (email) => {
   const user = await User.findOne({ where: { email } });
   if (!user) throw new Error('User not found');
+  if (!user.is_verified) throw new Error('Account is not verified.');
 
   const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '15m' });
 

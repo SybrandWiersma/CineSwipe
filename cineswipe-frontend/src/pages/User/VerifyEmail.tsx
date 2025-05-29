@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../AuthContext";
 import "./Style.css";
+import { verifyEmail } from "../../services/authService";
 
 const VerifyEmail: React.FC = () => {
   const [message, setMessage] = useState<string | null>(null);
@@ -20,12 +21,7 @@ const VerifyEmail: React.FC = () => {
       }
 
       try {
-        const res = await fetch(`/api/user/verify-email?token=${tokenParam}`, {
-          credentials: "include",
-        });
-        const data = await res.json();
-
-        if (!res.ok) throw new Error(data.error || "Verification failed");
+        const data = await verifyEmail(tokenParam);
 
         setMessage(data.message || "Email verified successfully.");
         await checkAuth();

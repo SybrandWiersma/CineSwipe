@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { getUserInfo, logoutUser, refreshSession } from "./services/authService";
 
 interface AuthContextType {
   isAuthenticated: boolean;
@@ -21,45 +22,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const checkAuth = async () => {
-    setLoading(true);
+  const checkAuth = async (): Promise<void> => {
+  setLoading(true);
+  try {
+    const data = await getUserInfo();
+
+    setIsAuthenticated(true);
+    setIsVerified(data.is_verified);
+    setIsAdmin(data.is_admin);
+    setIsGuest(data.is_guest);
+    setUser({ name: data.name, email: data.email });
+  } catch {
     try {
-      const res = await fetch('/api/user/info', {
-        credentials: 'include',
-      });
-
-      if (!res.ok) throw new Error('Unauthorized');
-
-      const data = await res.json();
-
-      setIsAuthenticated(true);
-      setIsVerified(data.is_verified);
-      setIsAdmin(data.is_admin);
-      setIsGuest(data.is_guest);
-      setUser({ name: data.name, email: data.email });
+      await refreshSession();
+      return await checkAuth();
     } catch {
-
-      const refreshRes = await fetch('/api/user/refresh', {
-        method: 'POST',
-        credentials: 'include',
-      });
-
-      if (refreshRes.ok) {
-        await checkAuth();
-      } else {
-        logout();
-      }
-    } finally {
-      setLoading(false);
+      logout();
     }
-  };
+  } finally {
+    setLoading(false);
+  }
+};
 
   const logout = async () => {
     try {
-      await fetch('/api/user/logout', {
-        method: 'POST',
-        credentials: 'include',
-      });
+      logoutUser();
     } catch {
       console.warn('Logout request failed silently');
     }
@@ -69,6 +56,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsGuest(false);
     setUser(null);   
   };
+
   useEffect(() => {
     checkAuth();
   }, []);

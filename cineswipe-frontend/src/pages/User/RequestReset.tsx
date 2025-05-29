@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './Style.css';
 import { useNavigate } from 'react-router-dom';
+import { requestPasswordReset } from '../../services/authService';
 
 const RequestReset: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -17,18 +18,9 @@ const RequestReset: React.FC = () => {
       setError('Please enter a valid email.');
       return;
     }
-
+    
     try {
-      const res = await fetch('/api/user/request-password-reset', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Request failed');
-
+      const data = await requestPasswordReset(email);
       setMessage(data.message);
     } catch (err) {
       if (err instanceof Error) setError(err.message);
