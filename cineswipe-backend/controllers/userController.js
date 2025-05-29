@@ -1,7 +1,7 @@
 const express = require('express');
 const authMiddleware = require('../middlewares/authMiddleware.js');
 const userService = require('../services/userService.js');
-const { setAuthCookies, verifyRefreshToken } = require('../utils/auth.js');
+const { setAuthCookies, clearAuthCookies } = require('../utils/auth.js');
 
 const router = express.Router();
 
@@ -56,7 +56,7 @@ router.get('/verify-email', async (req, res) => {
 });
 
 router.post('/logout', (req, res) => {
-  res.clearCookie('token');
+  clearAuthCookies(res);
   res.json({ message: 'Logged out' });
 });
 

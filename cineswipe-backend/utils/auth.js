@@ -3,10 +3,6 @@ const jwt = require('jsonwebtoken');
 const JWT_SECRET = process.env.JWT_SECRET || 'geheim';
 const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'refresh_secret';
 
-function verifyRefreshToken(token) {
-  return jwt.verify(token, JWT_REFRESH_SECRET);
-}
-
 function generateTokens(userId) {
   const token = jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: '15m' });
   const refreshToken = jwt.sign({ id: userId }, JWT_REFRESH_SECRET, { expiresIn: '7d' });
@@ -37,9 +33,25 @@ function setAuthCookies(res, token, refreshToken) {
   });
 }
 
+function clearAuthCookies(res) {
+  res.clearCookie('token', {
+    httpOnly: true,
+    sameSite: 'Strict',
+    secure: process.env.NODE_ENV === 'production',
+  });
+
+  res.clearCookie('refresh_token', {
+    httpOnly: true,
+    sameSite: 'Strict',
+    secure: process.env.NODE_ENV === 'production',
+  });
+}
+
+
 module.exports = {
   generateTokens,
   verifyAccessToken,
   verifyRefreshToken,
   setAuthCookies,
+  clearAuthCookies,
 };
