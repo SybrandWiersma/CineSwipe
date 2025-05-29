@@ -1,8 +1,9 @@
 const express = require('express');
 const authMiddleware = require('../middlewares/authMiddleware.js');
-const verifiedMiddleware = require('../middlewares/verifiedMiddleware.js');
-
+const csrfProtectionMiddleware = require('../middlewares/csrfProtectionMiddleware.js');
+const { authLimiter, generalLimiter } = require('../middlewares/rateLimiters.js');
 const userService = require('../services/userService.js');
+const { setAuthCookies, clearAuthCookies } = require('../utils/auth.js');
 
 const router = express.Router();
 
@@ -10,32 +11,59 @@ router.get('/', (req, res) => {
     res.send('Hello from user controller!');
 });
 
-router.post('/register', async (req, res) => {
- try {
-    const { token, email } = await userService.register(req.body);
-
-    await userService.resendVerificationEmail(email);
-    res.status(201).json({ token: token });
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-router.get('/verify-email', async (req, res) => {
+router.post('/register', authLimiter, async (req, res) => {
   try {
-    const { token } = req.query;
-    const result = await userService.verifyEmail(token);
-    res.json({
-      message: 'Email verified successfully',
-      token: result.token,
-      isVerified: result.isVerified,
-    });
+    const { token, refreshToken, csrfToken } = await userService.register(req.body);
+
+    setAuthCookies(res, token, refreshToken, csrfToken);
+    res.status(201).json({ message: 'User registered successfully' });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-router.post('/resend-verification', async (req, res) => {
+router.post('/login', authLimiter, async (req, res) => {
+  try {
+    const { token, refreshToken, csrfToken } = await userService.login(req.body);
+    setAuthCookies(res, token, refreshToken, csrfToken);
+  
+    res.json({ message: 'Logged in' });
+  } catch (err) {
+    res.status(401).json({ error: err.message });
+  }
+});
+
+router.post('/refresh', generalLimiter, csrfProtectionMiddleware, async (req, res) => {
+  try {
+    const refreshToken = req.cookies?.refresh_token;
+    const { token, refreshToken: newRefreshToken, csrfToken } = await userService.refreshSession(refreshToken);
+
+    setAuthCookies(res, token, newRefreshToken, csrfToken);
+    res.json({ message: 'Token refreshed' });
+  } catch (err) {
+    res.status(403).json({ error: err.message });
+  }
+});
+
+router.get('/verify-email', authLimiter, async (req, res) => {
+  try {
+    const { token, refreshToken, csrfToken } = await userService.verifyEmail(req.query.token);
+
+    setAuthCookies(res, token, refreshToken, csrfToken);
+
+    res.json({ message: 'Email verified successfully' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/logout', generalLimiter, authMiddleware, csrfProtectionMiddleware, (req, res) => {
+  clearAuthCookies(res);
+  res.json({ message: 'Logged out' });
+});
+
+
+router.post('/resend-verification', authLimiter, async (req, res) => {
   try {
     await userService.resendVerificationEmail(req.body.email);
     res.json({ message: 'Verification email resent' });
@@ -44,16 +72,7 @@ router.post('/resend-verification', async (req, res) => {
   }
 });
 
-router.post('/login', async (req, res) => {
-  try {
-    const { token, isVerified } = await userService.login(req.body);
-    res.json({ token, isVerified });
-  } catch (err) {
-    res.status(401).json({ error: err.message });
-  }
-});
-
-router.post('/request-password-reset', async (req, res) => {
+router.post('/request-password-reset', authLimiter, async (req, res) => {
   try {
     await userService.requestPasswordReset(req.body.email);
     res.json({ message: 'Password reset email sent' });
@@ -62,7 +81,7 @@ router.post('/request-password-reset', async (req, res) => {
   }
 });
 
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password', authLimiter, async (req, res) => {
   const { token, newPassword } = req.body;
   try {
     await userService.resetPassword(token, newPassword);
@@ -72,7 +91,7 @@ router.post('/reset-password', async (req, res) => {
   }
 });
 
-router.get('/info', authMiddleware, verifiedMiddleware, async (req, res) => {
+router.get('/info', authMiddleware, async (req, res) => {
   try {
       const user = await userService.getUserById(req.user.id);
       res.json(user);
@@ -81,11 +100,22 @@ router.get('/info', authMiddleware, verifiedMiddleware, async (req, res) => {
     }
 });
 
-router.delete('/delete', authMiddleware, async (req, res) => {
+router.delete('/delete', authMiddleware, csrfProtectionMiddleware, async (req, res) => {
   try {
     const userId = req.user.id;
     await userService.deleteUser(userId);
+    clearAuthCookies(res);
     res.json({ message: 'User deleted successfully' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/guest-login', authLimiter, async (req, res) => {
+  try {
+    const { token, refreshToken, csrfToken } = await userService.loginGuest(req.body);
+    setAuthCookies(res, token, refreshToken, csrfToken);
+    res.status(200).json({ message: "Logged in as guest" });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

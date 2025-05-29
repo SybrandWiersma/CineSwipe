@@ -9,6 +9,7 @@ const Login = lazy(() => import("../pages/User/Login"));
 const Register = lazy(() => import("../pages/User/Register"));
 const RequestReset = lazy(() => import("../pages/User/RequestReset"));
 const ResetPassword = lazy(() => import("../pages/User/ResetPassword"));
+const GuestLogin = lazy(() => import("../pages/User/GuestLogin"));
 const ResendVerification = lazy(() => import("../pages/User/ResendVerification"));
 const VerifyEmail = lazy(() => import("../pages/User/VerifyEmail"));
 
@@ -27,8 +28,7 @@ const AppRoutes = () => {
             <Route path="register" element={<Register />} />
             <Route path="request-reset" element={<RequestReset />} />
             <Route path="reset-password" element={<ResetPassword />} />
-
-
+            <Route path="guest-login" element={<GuestLogin />} />
           </Route>
 
           <Route path="verify-email" element={<VerifyEmail />} />

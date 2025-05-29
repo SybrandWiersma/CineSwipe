@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import './Style.css';
+import { resendVerification } from '../../services/authService';
 
 const ResendVerification: React.FC = () => {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const handleResend = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleResend = async (e: React.FormEvent) => {
+    e.preventDefault();
     setMessage(null);
     setError(null);
 
@@ -15,16 +16,9 @@ const ResendVerification: React.FC = () => {
       setError('Please enter a valid email address.');
       return;
     }
-
+    
     try {
-      const res = await fetch('/api/user/resend-verification', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to resend email.');
+      const data = await resendVerification(email);
       setMessage(data.message);
     } catch (err) {
       if (err instanceof Error) setError(err.message);

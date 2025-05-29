@@ -1,17 +1,18 @@
 import React, { useState } from 'react';
 import './Style.css';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from "../../AuthContext";
+import { useAuth } from '../../AuthContext';
+import { loginUser } from '../../services/authService';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
-  const { setAuth } = useAuth();
+  const { checkAuth, isVerified } = useAuth();
 
-  const handleLogin = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError(null);
 
     if (!email || !password) {
@@ -20,16 +21,10 @@ const Login: React.FC = () => {
     }
 
     try {
-      const res = await fetch('/api/user/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Login failed');
+      await loginUser(email, password);
+      await checkAuth();
 
-      setAuth(data.token, data.isVerified);
-      if (!data.isVerified) {
+      if (!isVerified) {
         navigate('/resend-verification', { replace: true });
       } else {
         navigate('/groups', { replace: true });
@@ -84,6 +79,16 @@ const Login: React.FC = () => {
             style={{ color: '#007bff', cursor: 'pointer' }}
           >
             Register here
+          </span>
+        </p>
+
+        <p style={{ textAlign: 'center', marginTop: '1rem' }}>
+          Don't want to make an account?{' '}
+          <span
+            onClick={() => navigate('/guest-login')}
+            style={{ color: '#007bff', cursor: 'pointer' }}
+          >
+            Login as Guest
           </span>
         </p>
       </div>

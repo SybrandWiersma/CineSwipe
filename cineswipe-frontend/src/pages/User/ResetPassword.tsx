@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './Style.css';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { resetPassword } from '../../services/authService';
 
 const ResetPassword: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
@@ -18,8 +19,8 @@ const ResetPassword: React.FC = () => {
     }
   }, [token]);
 
-  const handleReset = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError(null);
     setMessage(null);
 
@@ -39,15 +40,7 @@ const ResetPassword: React.FC = () => {
     }
 
     try {
-      const res = await fetch('/api/user/reset-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, newPassword }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.error || 'Reset failed');
+      const data = await resetPassword(token, newPassword);
       setMessage(data.message);
     } catch (err) {
       if (err instanceof Error) setError(err.message);

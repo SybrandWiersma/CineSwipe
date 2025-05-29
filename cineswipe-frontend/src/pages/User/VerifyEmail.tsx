@@ -2,13 +2,15 @@ import React, { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../AuthContext";
 import "./Style.css";
+import { verifyEmail } from "../../services/authService";
 
 const VerifyEmail: React.FC = () => {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { isAuthenticated, isVerified, setAuth } = useAuth();
+  const { isAuthenticated, isVerified, checkAuth } = useAuth();
+
   const tokenParam = searchParams.get("token");
 
   useEffect(() => {
@@ -19,23 +21,17 @@ const VerifyEmail: React.FC = () => {
       }
 
       try {
-        const res = await fetch(`/api/user/verify-email?token=${tokenParam}`);
-        const data = await res.json();
-
-        if (!res.ok) throw new Error(data.error || "Verification failed");
-
-        if (data.token) {
-          setAuth(data.token, true);
-        }
+        const data = await verifyEmail(tokenParam);
 
         setMessage(data.message || "Email verified successfully.");
+        await checkAuth();
       } catch (err) {
         if (err instanceof Error) setError(err.message);
       }
     };
 
     verify();
-  }, [tokenParam, setAuth]);
+  }, [tokenParam, checkAuth]);
 
   const renderButton = () => {
     if (!isAuthenticated) {
