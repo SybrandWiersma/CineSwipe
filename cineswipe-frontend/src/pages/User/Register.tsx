@@ -13,8 +13,8 @@ const Register: React.FC = () => {
   const navigate = useNavigate();
   const { checkAuth } = useAuth();
 
-  const handleRegister = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError(null);
     setSuccess(false);
 

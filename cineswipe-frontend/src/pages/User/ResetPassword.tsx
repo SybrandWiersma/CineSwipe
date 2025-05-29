@@ -18,8 +18,8 @@ const ResetPassword: React.FC = () => {
     }
   }, [token]);
 
-  const handleReset = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError(null);
     setMessage(null);
 

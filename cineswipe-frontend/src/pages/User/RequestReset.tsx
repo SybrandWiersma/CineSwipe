@@ -8,8 +8,8 @@ const RequestReset: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  const handleRequest = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
     setMessage(null);
     setError(null);
 

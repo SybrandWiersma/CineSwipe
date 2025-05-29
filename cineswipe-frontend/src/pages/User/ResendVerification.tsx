@@ -6,8 +6,8 @@ const ResendVerification: React.FC = () => {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const handleResend = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleResend = async (e: React.FormEvent) => {
+    e.preventDefault();
     setMessage(null);
     setError(null);
 
