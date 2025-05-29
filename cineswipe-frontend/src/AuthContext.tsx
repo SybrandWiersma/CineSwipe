@@ -6,6 +6,7 @@ interface AuthContextType {
   isAdmin: boolean;
   isGuest: boolean;
   user: { name: string; email: string } | null;
+  loading: boolean;
   logout: () => void;
   checkAuth: () => Promise<void>;
 }
@@ -18,8 +19,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAdmin, setIsAdmin] = useState(false);
   const [isGuest, setIsGuest] = useState(false);
   const [user, setUser] = useState<{ name: string; email: string } | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const checkAuth = async () => {
+    setLoading(true);
     try {
       const res = await fetch('/api/user/info', {
         credentials: 'include',
@@ -35,7 +38,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsGuest(data.is_guest);
       setUser({ name: data.name, email: data.email });
     } catch {
-      
+
       const refreshRes = await fetch('/api/user/refresh', {
         method: 'POST',
         credentials: 'include',
@@ -46,6 +49,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } else {
         logout();
       }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -75,6 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isAdmin,
       isGuest,
       user,
+      loading,
       logout,
       checkAuth
     }}>
