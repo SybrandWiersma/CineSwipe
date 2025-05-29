@@ -1,7 +1,7 @@
 const express = require('express');
 const authMiddleware = require('../middlewares/authMiddleware.js');
-const verifiedMiddleware = require('../middlewares/verifiedMiddleware.js');
 const userService = require('../services/userService.js');
+const { setAuthCookies, verifyRefreshToken } = require('../utils/auth.js');
 
 const router = express.Router();
 
@@ -11,15 +11,9 @@ router.get('/', (req, res) => {
 
 router.post('/register', async (req, res) => {
   try {
-    const { token, user } = await userService.register(req.body);
-    
-    await userService.resendVerificationEmail(user.email);
-    res.cookie('token', token, {
-      httpOnly: true,
-      sameSite: 'Strict',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 1000,
-    });
+    const { token, refreshToken } = await userService.register(req.body);
+
+    setAuthCookies(res, token, refreshToken);
     res.status(201).json({ message: 'User registered successfully' });
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -28,35 +22,34 @@ router.post('/register', async (req, res) => {
 
 router.post('/login', async (req, res) => {
   try {
-    const token = await userService.login(req.body);
-
-    res.cookie('token', token, {
-      httpOnly: true,
-      sameSite: 'Strict',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 1000,
-    });
+    const { token, refreshToken } = await userService.login(req.body);
+    setAuthCookies(res, token, refreshToken);
+  
     res.json({ message: 'Logged in' });
   } catch (err) {
     res.status(401).json({ error: err.message });
   }
 });
 
+router.post('/refresh', async (req, res) => {
+  try {
+    const refreshToken = req.cookies?.refresh_token;
+    const { token, refreshToken: newRefreshToken } = await userService.refreshSession(refreshToken);
+
+    setAuthCookies(res, token, newRefreshToken);
+    res.json({ message: 'Token refreshed' });
+  } catch (err) {
+    res.status(403).json({ error: err.message });
+  }
+});
+
 router.get('/verify-email', async (req, res) => {
   try {
-    const { token, isVerified } = await userService.verifyEmail(req.query.token);
+    const { token, refreshToken } = await userService.verifyEmail(req.query.token);
 
-    res.cookie('token', token, {
-      httpOnly: true,
-      sameSite: 'Strict',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 1000,
-    });
+    setAuthCookies(res, token, refreshToken);
 
-    res.json({
-      message: 'Email verified successfully',
-      isVerified,
-    });
+    res.json({ message: 'Email verified successfully' });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

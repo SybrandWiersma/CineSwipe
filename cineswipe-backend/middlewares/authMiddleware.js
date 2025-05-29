@@ -1,6 +1,5 @@
-const jwt = require('jsonwebtoken');
 const { User } = require('../models');
-const JWT_SECRET = process.env.JWT_SECRET || 'geheim';
+const { verifyAccessToken } = require('../utils/auth.js');
 
 module.exports = async (req, res, next) => {
   const token = req.cookies?.token;
@@ -10,7 +9,7 @@ module.exports = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = verifyAccessToken(token);
 
     const user = await User.findOne({ where: { user_id: decoded.id } });
     if (!user) return res.status(404).json({ error: 'User not found' });

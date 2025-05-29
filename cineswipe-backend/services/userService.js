@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
 const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/mailer');
+const { generateTokens, verifyRefreshToken } = require('../utils/auth.js');
 
 const JWT_SECRET = process.env.JWT_SECRET || "geheim";
 
@@ -12,9 +13,16 @@ exports.register = async ({ email, password, name }) => {
   const password_hash = await bcrypt.hash(password, 10);
   const user = await User.create({ email, password_hash, name });
 
-  const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '1h' });
+  const { token, refreshToken } = generateTokens(user.user_id);
 
-  return { token, user };
+  try {
+    await sendVerificationEmail(user.email, token);
+  } catch (err) {
+    await user.destroy();
+    throw new Error('Failed to send verification email. Please try again.');
+  }
+
+  return { token, refreshToken, user };
 };
 
 exports.login = async ({ email, password }) => {
@@ -23,10 +31,27 @@ exports.login = async ({ email, password }) => {
 
   const valid = await bcrypt.compare(password, user.password_hash);
   if (!valid) throw new Error('Invalid credentials');
+  
+  const { token, refreshToken } = generateTokens(user.user_id);
 
-  const token = jwt.sign({ id: user.user_id }, JWT_SECRET, { expiresIn: '1h' });
+  return { token, refreshToken };
+};
 
-  return token;
+exports.refreshSession = async (refreshToken) => {
+  if (!refreshToken) throw new Error('No refresh token provided');
+  
+  let decoded;
+  try {
+    decoded = verifyRefreshToken(refreshToken);
+  } catch (err) {
+    throw new Error('Invalid or expired refresh token');
+  }
+
+  const user = await User.findByPk(decoded.id);
+  if (!user) throw new Error('User not found');
+
+  const { token: newToken } = generateTokens(user.user_id);
+  return { token: newToken, refreshToken };
 };
 
 exports.verifyEmail = async (token) => {
@@ -36,12 +61,9 @@ exports.verifyEmail = async (token) => {
 
     await User.update({ is_verified: true }, { where: { user_id: userId } });
 
-    const newToken = jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: '1h' });
+    const { token: newToken, refreshToken } = generateTokens(userId);
 
-    return {
-      token: newToken,
-      isVerified: true,
-    };
+    return {token: newToken, refreshToken};
   } catch (err) {
     throw new Error('Invalid or expired token');
   }

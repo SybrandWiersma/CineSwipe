@@ -35,7 +35,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsGuest(data.is_guest);
       setUser({ name: data.name, email: data.email });
     } catch {
-      logout();
+      
+      const refreshRes = await fetch('/api/user/refresh', {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (refreshRes.ok) {
+        await checkAuth();
+      } else {
+        logout();
+      }
     }
   };
 
