@@ -96,6 +96,7 @@ exports.resetPassword = async (token, newPassword) => {
     const decoded = jwt.verify(token, JWT_SECRET);
     const user = await User.findByPk(decoded.id);
     if (!user) throw new Error('User not found');
+    if (!user.is_verified) throw new Error('Account is not verified.');
     
     const hashedPassword = await bcrypt.hash(newPassword, 10);
     user.password_hash = hashedPassword;

@@ -1,7 +1,7 @@
 const express = require('express');
 const authMiddleware = require('../middlewares/authMiddleware.js');
 const csrfProtectionMiddleware = require('../middlewares/csrfProtectionMiddleware.js');
-const { authLimiter } = require('../middlewares/rateLimiters.js');
+const { authLimiter, generalLimiter } = require('../middlewares/rateLimiters.js');
 const userService = require('../services/userService.js');
 const { setAuthCookies, clearAuthCookies } = require('../utils/auth.js');
 
@@ -33,7 +33,7 @@ router.post('/login', authLimiter, async (req, res) => {
   }
 });
 
-router.post('/refresh', csrfProtectionMiddleware, async (req, res) => {
+router.post('/refresh', generalLimiter, csrfProtectionMiddleware, async (req, res) => {
   try {
     const refreshToken = req.cookies?.refresh_token;
     const { token, refreshToken: newRefreshToken, csrfToken } = await userService.refreshSession(refreshToken);
@@ -57,7 +57,7 @@ router.get('/verify-email', authLimiter, async (req, res) => {
   }
 });
 
-router.post('/logout', authMiddleware, csrfProtectionMiddleware, (req, res) => {
+router.post('/logout', generalLimiter, authMiddleware, csrfProtectionMiddleware, (req, res) => {
   clearAuthCookies(res);
   res.json({ message: 'Logged out' });
 });
