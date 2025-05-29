@@ -89,3 +89,12 @@ export async function verifyEmail(token: string) {
     throw new Error(extractAxiosErrorMessage(err));
   }
 }
+
+export async function loginGuest(name: string, groupCode: string) {
+  try {
+    const response = await axios.post('/user/guest-login', { name, groupCode });
+    return response.data;
+  } catch (err) {
+    throw new Error(extractAxiosErrorMessage(err));
+  }
+}

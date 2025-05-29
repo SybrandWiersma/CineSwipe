@@ -111,4 +111,14 @@ router.delete('/delete', authMiddleware, csrfProtectionMiddleware, async (req, r
   }
 });
 
+router.post('/guest-login', authLimiter, async (req, res) => {
+  try {
+    const { token, refreshToken, csrfToken } = await userService.loginGuest(req.body);
+    setAuthCookies(res, token, refreshToken, csrfToken);
+    res.status(200).json({ message: "Logged in as guest" });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 module.exports = router;

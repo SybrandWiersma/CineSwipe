@@ -1,0 +1,64 @@
+import React, { useState } from 'react';
+import './Style.css';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../AuthContext';
+import { loginGuest } from '../../services/authService';
+
+const GuestLogin: React.FC = () => {
+  const [name, setName] = useState('');
+  const [groupCode, setGroupCode] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const { checkAuth } = useAuth();
+
+  const handleGuestLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      await loginGuest(name, groupCode);
+      await checkAuth();
+      navigate('/group-page?groepscode=' + encodeURIComponent(groupCode));
+    } catch (err) {
+      if (err instanceof Error) setError(err.message);
+    }
+  };
+
+  return (
+    <div className="register-container">
+      <div className="register-card">
+        <h2 style={{ textAlign: 'center' }}>Guest Login</h2>
+        {error && <p style={{ color: 'red' }}>{error}</p>}
+
+        <form onSubmit={handleGuestLogin}>
+          <input
+            type="text"
+            placeholder="Your name"
+            className="input-field"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+          <input
+            type="text"
+            placeholder="Group code"
+            className="input-field"
+            value={groupCode}
+            onChange={(e) => setGroupCode(e.target.value)}
+            required
+          />
+          <button type="submit" className="button">
+            LOGIN AS GUEST
+          </button>
+        </form>
+
+        <p style={{ textAlign: 'center', marginTop: '2rem' }}>
+          <span onClick={() => navigate('/login')} style={{ color: '#007bff', cursor: 'pointer' }}>
+            Go back to login
+          </span>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default GuestLogin;

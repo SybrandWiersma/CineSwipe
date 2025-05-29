@@ -135,3 +135,27 @@ exports.deleteUser = async (userId) => {
   await user.destroy();
   return true;
 };
+
+exports.loginGuest = async ({ name, groupCode }) => {
+  if (!name || !groupCode) throw new Error("Name and group code are required");
+
+  const { Group, User, in_group } = require('../models');
+  const group = await Group.findOne({ where: { join_code: groupCode } });
+  if (!group) throw new Error("Group not found");
+
+  const user = await User.create({
+    name,
+    email: null,
+    password_hash: 'guest',
+    is_guest: true,
+    is_verified: true,
+  });
+
+  await in_group.create({
+    user_id: user.user_id,
+    group_id: group.group_id,
+  });
+
+  const { token, refreshToken, csrfToken } = generateTokens(user.user_id);
+  return { token, refreshToken, csrfToken };
+};
