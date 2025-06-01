@@ -11,12 +11,16 @@ const GuestRestoreBanner: React.FC = () => {
   const { checkAuth } = useAuth();
 
   useEffect(() => {
-    checkGuestRestore().then((data) => {
-      if (data.valid) {
-        setCanRestore(true);
+    const fetchCheckGuestRestore = async () => {
+      try {
+        const data = await checkGuestRestore();
+        setCanRestore(data.valid);
         setGuestName(data.name || null);
+      } catch (err) {
+        if (err instanceof Error) setError(err.message);
       }
-    });
+    };
+    fetchCheckGuestRestore();
   }, []);
 
   const handleRestore = async () => {

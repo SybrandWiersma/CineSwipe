@@ -5,7 +5,6 @@
     padding-right: 15pt;
     margin-right: 10pt;
     font-size: 14pt;
-    float: right;
     border-radius: 8pt;
     color: white;
     background-color: #156976;
@@ -25,7 +24,6 @@
 #settings-button {
     background-color: transparent;
     border-color: transparent;
-    float: right;
 }
 
 #grouppage-btn:hover {
@@ -40,7 +38,6 @@
 #back-button {
     background-color: transparent;
     border-color: transparent;
-    float: left;
 }
 
 /*#back-button:hover {*/
@@ -69,4 +66,24 @@
 
 .back-button-hover:hover {
     filter: invert(48%) sepia(13%) saturate(3207%) hue-rotate(130deg) brightness(95%) contrast(80%);
+}
+
+.group-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  margin: 10px 0;
+  border: 1px solid black;
+  border-radius: 8px;
+  background-color: white;
+  color: black;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.group-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
