@@ -2,6 +2,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import GroupSettingsForm, { GroupSettings } from '../../components/GroupSettingsForm';
 import './GroupStyle.css';
+import { createGroup } from '../../services/groupService';
 
 export default function GroupCreatePage() {
   const navigate = useNavigate();
@@ -14,16 +15,22 @@ export default function GroupCreatePage() {
     filters: {}
   });
 
-  const handleCreate = () => {
-    // Hier komt later de API-call naar de backend
-    console.log('Groep aanmaken met:', {
+  const handleCreate = async () => {
+  try {
+    const group = await createGroup({
       name: groupName,
-      ...settings,
+      maxUsers: settings.groupSize,
+      allow18Plus: settings.allow18Plus,
+      filters: settings.filters,
     });
 
-    alert('Groep wordt aangemaakt!');
-    navigate('/groups');
-  };
+    navigate(`/group-page?groepscode=${group.join_code}`);
+  } catch (err) {
+    console.error('Groep aanmaken mislukt:', err);
+    alert('Er ging iets mis bij het aanmaken van de groep.');
+  }
+};
+
 
   return (
     <div className="group-container">

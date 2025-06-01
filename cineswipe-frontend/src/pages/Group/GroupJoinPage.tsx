@@ -1,20 +1,24 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './GroupStyle.css';
+import { joinGroup } from '../../services/groupService';
 
 export default function GroupJoinPage() {
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
 
-  const handleJoin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (code.length < 8) {
-      alert('Groepscode moet minimaal 8 tekens zijn.');
-      return;
+  const handleJoin = async (e: React.FormEvent) => {
+  e.preventDefault();
+  try {
+    const group = await joinGroup(code);
+    navigate(`/group-page?groepscode=${group.join_code}`);
+  } catch (err) {
+    if (err instanceof Error) {
+      alert(err.message);
     }
-    navigate(`/group-page?groepscode=${encodeURIComponent(code)}`);
-  };
+  }
+};
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
