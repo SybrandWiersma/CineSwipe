@@ -15,6 +15,7 @@ const VerifyEmail = lazy(() => import("../pages/User/VerifyEmail"));
 
 const GroupOverview = lazy(() => import("../pages/Group/GroupOverview"));
 const GroupJoinPage = lazy(() => import("../pages/Group/GroupJoinPage.tsx"));
+const GroupCreatePage = lazy(() => import("../pages/Group/GroupCreatePage.tsx"));
 const GroupPage = lazy(() => import("../pages/Group/GroupPage.tsx"));
 
 const AppRoutes = () => {
@@ -40,6 +41,7 @@ const AppRoutes = () => {
           <Route element={<PrivateRoute />}>
             <Route path="groups" element={<GroupOverview />} />
             <Route path="group-join" element={<GroupJoinPage/>} />
+            <Route path="group-create" element={<GroupCreatePage/>} />
             <Route path="group-page" element={<GroupPage/>} />
           </Route>
 

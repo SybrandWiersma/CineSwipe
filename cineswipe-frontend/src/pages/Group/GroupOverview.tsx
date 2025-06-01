@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from '../../services/axiosInstance';
-import './GroupOverview.css';
+import './GroupStyle.css';
 
 type Group = {
   group_id: number;
@@ -36,9 +36,9 @@ export default function GroupOverview() {
     <div className="group-container">
       <h3 className="group-title">Mijn groepen</h3>
 
-      <div className="group-button-row">
+      <div className="group-top-row" style={{ justifyContent: 'center' }}>
         <button
-          className="group-create-button"
+          className="group-button"
           onClick={() => navigate('/group-join')}
         >
           Aanmaken/Deelnemen

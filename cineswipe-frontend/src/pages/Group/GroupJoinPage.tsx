@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './GroupJoinPage.css';
+import './GroupStyle.css';
 
 export default function GroupJoinPage() {
   const navigate = useNavigate();
@@ -26,16 +26,16 @@ export default function GroupJoinPage() {
   };
 
   return (
-    <div className="groupjoin-container">
-      <div className="top-row">
-        <button className="icon-button" onClick={() => navigate(-1)}>
+    <div className="group-container">
+      <div className="group-top-row">
+        <button className="group-icon-button" onClick={() => navigate(-1)}>
           <img src="/icons/arrow-left.svg" alt="Back" />
         </button>
       </div>
 
-      <h3 className="title">Aanmaken / Deelnemen</h3>
+      <h3 className="group-title">Aanmaken / Deelnemen</h3>
 
-      <form onSubmit={handleJoin} className="groupjoin-form">
+      <form onSubmit={handleJoin} className="group-form">
         <input
           className="group-input"
           placeholder="Groepscode"
@@ -44,12 +44,12 @@ export default function GroupJoinPage() {
           maxLength={16}
           required
         />
-        <button className="submit-button" type="submit">Deelnemen</button>
+        <button className="group-button" type="submit">Deelnemen</button>
       </form>
 
-      <div className="separator">of</div>
+      <div className="group-separator">of</div>
 
-      <form onSubmit={handleCreate} className="groupjoin-form">
+      <form onSubmit={handleCreate} className="group-form">
         <input
           className="group-input"
           placeholder="Groepsnaam"
@@ -58,7 +58,7 @@ export default function GroupJoinPage() {
           maxLength={30}
           required
         />
-        <button className="submit-button" type="submit">Aanmaken</button>
+        <button className="group-button" type="submit">Aanmaken</button>
       </form>
     </div>
   );

@@ -1,0 +1,211 @@
+/* Algemene container voor alle groepspagina's */
+.group-container {
+  width: 300px;
+  height: 500px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  background-color: #1e1e1e;
+  color: white;
+  border: 2px solid black;
+  border-radius: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Titel bovenaan */
+.group-title {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+/* Rij met terugknop of extra knoppen */
+.group-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.group-icon-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.group-icon-button img {
+  width: 24px;
+  height: 24px;
+  filter: invert(50%) sepia(100%) saturate(300%) hue-rotate(160deg);
+}
+
+/* Knoppen */
+.group-button {
+  padding: 10px 16px;
+  background-color: #156976;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.group-button:hover {
+  background-color: #1b818f;
+}
+
+/* Forms */
+.group-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.group-input {
+  padding: 10px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: white;
+  color: black;
+}
+
+/* Groepslijst */
+.group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  max-height: 370px;
+}
+
+.group-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: white;
+  color: black;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.group-card:hover {
+  background-color: #f2f2f2;
+}
+
+.group-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.group-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.group-name {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.group-count {
+  font-size: 0.9rem;
+}
+
+.group-separator {
+  text-align: center;
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+  color: #aaa;
+}
+
+.group-create-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.group-name-display {
+  font-weight: bold;
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.group-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.size-adjust {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.size-adjust button {
+  padding: 6px 12px;
+  font-size: 1.2rem;
+  background: #ddd;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.group-size-box {
+  background-color: #333;
+  color: white;
+  padding: 6px 16px;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+/* Groep aanmaak knop met + icoon */
+.create-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.button-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Popup styling */
+.filter-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.filter-popup-content {
+  background: white;
+  color: black;
+  padding: 1rem;
+  border-radius: 10px;
+  width: 80%;
+  max-height: 80%;
+  overflow-y: auto;
+}
+
+.filter-group-label {
+  background-color: #ccc;
+  font-weight: bold;
+  padding: 4px;
+  margin-top: 10px;
+}
