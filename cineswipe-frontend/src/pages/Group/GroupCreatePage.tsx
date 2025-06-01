@@ -28,22 +28,25 @@ export default function GroupCreatePage() {
   return (
     <div className="group-container">
       <div className="group-top-row">
-        {/* <button className="group-icon-button" onClick={() => navigate(-1)}>
-          <img src="../../../public/arrow-left.svg" alt="Back" />
-        </button> */}
-      </div>
-
-      <div className="group-create-content">
-        <img src="/🦆 icon _user circle_.png" alt="icon" className="group-icon" />
-        <div className="group-name-display">{groupName}</div>
-
-        <GroupSettingsForm initialValues={settings} onChange={setSettings} />
-
-        <button className="group-button create-group" onClick={handleCreate}>
-          <img src="../../../public/plus.svg" alt="plus" className="button-icon" />
-          Maak groep aan.
+        <button className="group-icon-button" onClick={() => navigate(-1)}>
+          <img src="/icons/arrow-left.svg" alt="Back" />
         </button>
       </div>
+
+      <div className="group-header">
+        <img src="/icons/user-circle.svg" alt="user icon" className="group-icon" />
+        <span className="group-name-display">{groupName}</span>
+      </div>
+
+      <GroupSettingsForm initialValues={settings} onChange={setSettings} />
+
+      <div style={{ marginTop: '0.5rem' }}>
+  <button className="group-button create-group" onClick={handleCreate}>
+    <img src="/icons/plus.svg" alt="plus" className="button-icon" />
+    Maak groep aan.
+  </button>
+</div>
+
     </div>
   );
 }

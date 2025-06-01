@@ -1,4 +1,4 @@
-import './GroupPage.css'
+import './GroupStyle.css'
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 

@@ -54,7 +54,7 @@ export default function GroupOverview() {
           >
             <div className="group-info">
               <img
-                src="/🦆 icon _user circle_.png"
+                src="/icons/user-circle.svg"
                 alt="user"
                 className="group-icon"
               />
