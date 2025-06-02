@@ -29,7 +29,8 @@ export default function GroupOverview() {
   }, []);
 
   const handleClick = (groupCode: string) => {
-    navigate(`/group-page?groepscode=${groupCode}`);
+    navigate(`/group-page/${groupCode}`);
+
   };
 
   return (

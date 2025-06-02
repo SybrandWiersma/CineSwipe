@@ -12,7 +12,8 @@ export default function GroupJoinPage() {
   e.preventDefault();
   try {
     const group = await joinGroup(code);
-    navigate(`/group-page?groepscode=${group.join_code}`);
+    navigate(`/group-page/${encodeURIComponent(group.join_code)}`);
+
   } catch (err) {
     if (err instanceof Error) {
       alert(err.message);
