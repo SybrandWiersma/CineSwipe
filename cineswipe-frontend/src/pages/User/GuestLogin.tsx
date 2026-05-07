@@ -9,18 +9,24 @@ const GuestLogin: React.FC = () => {
   const [name, setName] = useState('');
   const [groupCode, setGroupCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const { checkAuth } = useAuth();
 
   const handleGuestLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     setError(null);
     try {
+      setIsSubmitting(true);
       await loginGuest(name, groupCode);
       await checkAuth();
       navigate('/group-page?groepscode=' + encodeURIComponent(groupCode));
     } catch (err) {
       if (err instanceof Error) setError(err.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -47,7 +53,7 @@ const GuestLogin: React.FC = () => {
             onChange={(e) => setGroupCode(e.target.value)}
             required
           />
-          <button type="submit" className="button">
+          <button type="submit" className="button" disabled={isSubmitting}>
             LOGIN AS GUEST
           </button>
         </form>

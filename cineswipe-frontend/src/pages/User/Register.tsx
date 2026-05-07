@@ -11,11 +11,14 @@ const Register: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const { checkAuth } = useAuth();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     setError(null);
     setSuccess(false);
 
@@ -40,6 +43,7 @@ const Register: React.FC = () => {
     }
 
     try {
+      setIsSubmitting(true);
       await registerUser(name, email, password);
       await checkAuth();
 
@@ -50,6 +54,8 @@ const Register: React.FC = () => {
       });
     } catch (err) {
       if (err instanceof Error) setError(err.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -94,7 +100,7 @@ const Register: React.FC = () => {
             onChange={(e) => setConfirmPassword(e.target.value)}
           />
 
-          <button type="submit" className="button">
+          <button type="submit" className="button" disabled={isSubmitting}>
             REGISTER
           </button>
         </form>

@@ -4,12 +4,15 @@ const matchSessionController = require('./controllers/matchSessionController.js'
 const movieController = require('./controllers/movieController.js');
 
 const cookieParser = require('cookie-parser');
-const rateLimit = require('express-rate-limit');
 const cors = require('cors');
 
 const express = require('express')
 const server = express()
 const port = 3000
+
+if (process.env.TRUST_PROXY_HOPS) {
+  server.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS));
+}
 
 server.use(cookieParser());
 server.use(cors({

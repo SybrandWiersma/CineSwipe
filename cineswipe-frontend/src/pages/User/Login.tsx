@@ -9,11 +9,14 @@ const Login: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const { checkAuth, isVerified } = useAuth();
+  const { checkAuth } = useAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     setError(null);
 
     if (!email || !password) {
@@ -22,16 +25,19 @@ const Login: React.FC = () => {
     }
 
     try {
+      setIsSubmitting(true);
       await loginUser(email, password);
-      await checkAuth();
+      const user = await checkAuth();
 
-      if (!isVerified) {
+      if (!user?.is_verified) {
         navigate('/resend-verification', { replace: true });
       } else {
         navigate('/groups', { replace: true });
       }
     } catch (err) {
       if (err instanceof Error) setError(err.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -59,7 +65,7 @@ const Login: React.FC = () => {
             onChange={(e) => setPassword(e.target.value)}
           />
 
-          <button type="submit" className="button">
+          <button type="submit" className="button" disabled={isSubmitting}>
             LOGIN
           </button>
         </form>

@@ -9,6 +9,12 @@ export interface UserInfo {
   is_guest: boolean;
 }
 
+interface AuthMessageResponse {
+  message?: string;
+}
+
+const verifyEmailRequests = new Map<string, Promise<AuthMessageResponse>>();
+
 export async function loginUser(email: string, password: string) {
   try {
     const response = await axios.post('/user/login', { email, password });
@@ -81,13 +87,23 @@ export async function resetPassword(token: string, newPassword: string) {
   }
 }
 
-export async function verifyEmail(token: string) {
+export async function verifyEmail(token: string): Promise<AuthMessageResponse> {
+  const existingRequest = verifyEmailRequests.get(token);
+  if (existingRequest) return existingRequest;
+
+  const request = (async () => {
   try {
     const response = await axios.get(`/user/verify-email?token=${encodeURIComponent(token)}`);
     return response.data;
   } catch (err) {
     throw new Error(extractAxiosErrorMessage(err));
+  } finally {
+    verifyEmailRequests.delete(token);
   }
+  })();
+
+  verifyEmailRequests.set(token, request);
+  return request;
 }
 
 export async function loginGuest(name: string, groupCode: string) {

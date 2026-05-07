@@ -1,7 +1,7 @@
 const express = require('express');
 const authMiddleware = require('../middlewares/authMiddleware.js');
 const csrfProtectionMiddleware = require('../middlewares/csrfProtectionMiddleware.js');
-const { authLimiter, generalLimiter } = require('../middlewares/rateLimiters.js');
+const { authLimiter, loginLimiter, generalLimiter } = require('../middlewares/rateLimiters.js');
 const userService = require('../services/userService.js');
 const { setAuthCookies, clearAuthCookies, setGuestCookie } = require('../utils/auth.js');
 
@@ -22,7 +22,7 @@ router.post('/register', authLimiter, async (req, res) => {
   }
 });
 
-router.post('/login', authLimiter, async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   try {
     const { token, refreshToken, csrfToken } = await userService.login(req.body);
     setAuthCookies(res, token, refreshToken, csrfToken);

@@ -3,10 +3,10 @@ const crypto = require('crypto');
 
 const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'test' && 'testsecret');
 const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || (process.env.NODE_ENV === 'test' && 'testrefresh');
-const JWT_GUEST = 'testrefreshguest';// || (process.env.NODE_ENV === 'test' && 'testrefresh');
+const JWT_GUEST_SECRET = process.env.JWT_GUEST_SECRET || JWT_REFRESH_SECRET;
 
-if (!JWT_SECRET || !JWT_REFRESH_SECRET) {
-  throw new Error('JWT_SECRET and JWT_REFRESH_SECRET must be defined in the environment variables.');
+if (!JWT_SECRET || !JWT_REFRESH_SECRET || !JWT_GUEST_SECRET) {
+  throw new Error('JWT_SECRET, JWT_REFRESH_SECRET and JWT_GUEST_SECRET must be defined in the environment variables.');
 }
 
 function generateTokens(userId) {
@@ -17,7 +17,7 @@ function generateTokens(userId) {
 }
 
 function generateGuestToken(userId) {
-  const guestToken = jwt.sign({ id: userId, type: 'guest' }, JWT_GUEST, { expiresIn: '30d' });
+  const guestToken = jwt.sign({ id: userId, type: 'guest' }, JWT_GUEST_SECRET, { expiresIn: '30d' });
   return guestToken;
 }
 
@@ -30,7 +30,7 @@ function verifyRefreshToken(token) {
 }
 
 function verifyGuestToken(token) {
-  return jwt.verify(token, JWT_GUEST);
+  return jwt.verify(token, JWT_GUEST_SECRET);
 }
 
 
@@ -103,5 +103,8 @@ module.exports = {
   setAuthCookies,
   setGuestCookie,
   clearAuthCookies,
-  clearGuestCookie
+  clearGuestCookie,
+  JWT_SECRET,
+  JWT_REFRESH_SECRET,
+  JWT_GUEST_SECRET
 };

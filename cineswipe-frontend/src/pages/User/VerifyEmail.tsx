@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../AuthContext";
 import "./Style.css";
@@ -10,6 +10,7 @@ const VerifyEmail: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { isAuthenticated, isVerified, checkAuth } = useAuth();
+  const verifiedTokenRef = useRef<string | null>(null);
 
   const tokenParam = searchParams.get("token");
 
@@ -19,6 +20,9 @@ const VerifyEmail: React.FC = () => {
         setError("Missing verification token.");
         return;
       }
+
+      if (verifiedTokenRef.current === tokenParam) return;
+      verifiedTokenRef.current = tokenParam;
 
       try {
         const data = await verifyEmail(tokenParam);

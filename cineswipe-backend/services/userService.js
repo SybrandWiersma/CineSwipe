@@ -2,9 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
 const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/mailer');
-const { generateTokens, verifyRefreshToken, generateGuestToken, verifyGuestToken } = require('../utils/auth.js');
-
-const JWT_SECRET = process.env.JWT_SECRET || "geheim";
+const { generateTokens, verifyRefreshToken, generateGuestToken, verifyGuestToken, JWT_SECRET } = require('../utils/auth.js');
 
 exports.register = async ({ email, password, name }) => {
   const existing = await User.findOne({ where: { email } });
