@@ -19,12 +19,29 @@ router.get('/my-groups', authMiddleware, async (req, res) => {
   }
 });
 
+router.get('/:joinCode/members', authMiddleware, verifiedMiddleware, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { joinCode } = req.params;
+
+    const result = await groupService.getGroupMembers(joinCode, userId);
+    res.json(result);
+  } catch (err) {
+    const status = err.message === 'Access denied' ? 403 : 400;
+    res.status(status).json({ error: err.message });
+  }
+});
+
 router.post('/create', authMiddleware, verifiedMiddleware, async (req, res) => {
   try {
     const userId = req.user.id;
     const { name, maxUsers } = await req.body;
     const group = await groupService.createGroup(userId, name, maxUsers);
-    res.status(201).json({ group_id: group.group_id, message: 'Group created successfully' });
+    res.status(201).json({
+      group_id: group.group_id,
+      join_code: group.join_code,
+      message: 'Group created successfully'
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

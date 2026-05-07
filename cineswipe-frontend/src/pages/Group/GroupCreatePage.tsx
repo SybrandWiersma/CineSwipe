@@ -24,7 +24,7 @@ export default function GroupCreatePage() {
       filters: settings.filters,
     });
 
-    navigate(`/group-page?groepscode=${group.join_code}`);
+    navigate(`/group-page/${encodeURIComponent(group.join_code)}`);
   } catch (err) {
     console.error('Groep aanmaken mislukt:', err);
     alert('Er ging iets mis bij het aanmaken van de groep.');

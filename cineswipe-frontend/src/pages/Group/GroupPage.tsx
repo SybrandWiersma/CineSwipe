@@ -7,7 +7,7 @@ export default function GroupPage() {
 
   const handleBack = () => navigate(-1);
   const handleSettings = () => alert('Instellingen geopend!');
-  const handleDeelnemers = () => alert('Deelnemers bekijken');
+  const handleDeelnemers = () => navigate(`/group-page/${encodeURIComponent(groepscode ?? '')}/members`);
   const handleSwipePagina = () => navigate('/movies');
   const handleHistory = () => alert('Historie bekijken');
 

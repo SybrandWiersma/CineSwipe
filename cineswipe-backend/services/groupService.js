@@ -1,4 +1,4 @@
-const { Group, in_group } = require('../models');
+const { Group, User, in_group } = require('../models');
 
 exports.getGroupsForUser = async (userId) => {
   const groupMemberships = await in_group.findAll({ where: { user_id: userId } });
@@ -58,4 +58,48 @@ exports.joinGroup = async (joinCode, userId) => {
   return group;
 };
 
+exports.getGroupMembers = async (joinCode, userId) => {
+  const group = await Group.findOne({ where: { join_code: joinCode } });
+  if (!group) throw new Error('Group not found');
+
+  const membership = await in_group.findOne({
+    where: {
+      group_id: group.group_id,
+      user_id: userId,
+    },
+  });
+
+  if (!membership) throw new Error('Access denied');
+
+  const memberships = await in_group.findAll({
+    where: { group_id: group.group_id },
+    order: [['user_id', 'ASC']],
+  });
+  const memberIds = memberships.map((item) => item.user_id);
+  const users = await User.findAll({
+    where: { user_id: memberIds },
+    attributes: ['user_id', 'name', 'email', 'is_guest'],
+  });
+  const usersById = new Map(users.map((user) => [user.user_id, user]));
+
+  return {
+    group: {
+      group_id: group.group_id,
+      name: group.name,
+      join_code: group.join_code,
+      max_users: group.max_users,
+      owner_id: group.owner_id,
+    },
+    members: memberships
+      .map((item) => usersById.get(item.user_id))
+      .filter(Boolean)
+      .map((user) => ({
+        id: user.user_id,
+        name: user.name,
+        email: user.email,
+        is_guest: user.is_guest,
+        is_owner: user.user_id === group.owner_id,
+      })),
+  };
+};
 

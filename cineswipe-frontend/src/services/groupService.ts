@@ -32,3 +32,31 @@ export async function joinGroup(joinCode: string) {
         throw new Error(extractAxiosErrorMessage(err));
     }
 };
+
+export type GroupMember = {
+    id: number;
+    name: string;
+    email: string | null;
+    is_guest: boolean;
+    is_owner: boolean;
+};
+
+export type GroupMembersResponse = {
+    group: {
+        group_id: number;
+        name: string;
+        join_code: string;
+        max_users: number;
+        owner_id: number;
+    };
+    members: GroupMember[];
+};
+
+export async function getGroupMembers(joinCode: string): Promise<GroupMembersResponse> {
+    try {
+        const res = await axios.get(`/group/${encodeURIComponent(joinCode)}/members`);
+        return res.data;
+    } catch (err) {
+        throw new Error(extractAxiosErrorMessage(err));
+    }
+};

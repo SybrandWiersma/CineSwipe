@@ -1,8 +1,9 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Navigate, Routes, Route } from "react-router-dom";
 import { lazy } from "react";
 import PublicRoute from "./PublicRoute";
 import UnverifiedOnlyRoute from "./UnverifiedOnlyRoute";
 import PrivateRoute from "./PrivateRoute";
+import { useAuth } from "../AuthContext";
 
 const AppLayout = lazy(() => import("../pages/AppLayout"));
 const Login = lazy(() => import("../pages/User/Login"));
@@ -17,15 +18,24 @@ const GroupOverview = lazy(() => import("../pages/Group/GroupOverview"));
 const GroupJoinPage = lazy(() => import("../pages/Group/GroupJoinPage.tsx"));
 const GroupCreatePage = lazy(() => import("../pages/Group/GroupCreatePage.tsx"));
 const GroupPage = lazy(() => import("../pages/Group/GroupPage.tsx"));
+const GroupMembersPage = lazy(() => import("../pages/Group/GroupMembersPage.tsx"));
 
 const Movies = lazy(() => import("../pages/Swipe/Movies"));
 
+const AuthRedirect = () => {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) return <div>Loading...</div>;
+
+  return <Navigate to={isAuthenticated ? "/groups" : "/login"} replace />;
+};
 
 const AppRoutes = () => {
   return (
     <Router>
       <Routes>
         <Route path="/" element={<AppLayout />}>
+          <Route index element={<AuthRedirect />} />
 
           <Route element={<PublicRoute />}>
             <Route path="login" element={<Login />} />
@@ -46,11 +56,13 @@ const AppRoutes = () => {
             <Route path="group-join" element={<GroupJoinPage/>} />
             <Route path="group-create" element={<GroupCreatePage/>} />
             <Route path="group-page/:groepscode" element={<GroupPage />} />
+            <Route path="group-page/:groepscode/members" element={<GroupMembersPage />} />
 
-            <Route path="movies" element={<Movies />} />"
+            <Route path="movies" element={<Movies />} />
 
           </Route>
 
+          <Route path="*" element={<AuthRedirect />} />
         </Route>
       </Routes>
     </Router>

@@ -132,6 +132,29 @@
   font-size: 0.9rem;
 }
 
+.group-message {
+  color: #ccc;
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.member-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #156976;
+  color: white;
+  font-size: 0.7rem;
+  vertical-align: middle;
+}
+
+.member-subtitle {
+  color: #555;
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+
 .group-separator {
   text-align: center;
   font-size: 0.9rem;
