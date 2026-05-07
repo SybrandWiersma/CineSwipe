@@ -3,6 +3,7 @@ import './Style.css';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
 import { loginGuest } from '../../services/authService';
+import GuestRestoreBanner from '../../components/GuestRestoreBanner';
 
 const GuestLogin: React.FC = () => {
   const [name, setName] = useState('');
@@ -57,6 +58,7 @@ const GuestLogin: React.FC = () => {
           </span>
         </p>
       </div>
+      <GuestRestoreBanner />
     </div>
   );
 };

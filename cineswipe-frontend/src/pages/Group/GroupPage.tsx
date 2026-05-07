@@ -1,40 +1,43 @@
-import './GroupPage.css'
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import './GroupStyle.css';
+import { useNavigate, useParams } from 'react-router-dom';
 
+export default function GroupPage() {
+  const navigate = useNavigate();
+  const { groepscode } = useParams<{ groepscode: string }>();
 
-function deelnemersOverzicht() {
-    alert('Deelnemers button clicked!')
-}
+  const handleBack = () => navigate(-1);
+  const handleSettings = () => alert('Instellingen geopend!');
+  const handleDeelnemers = () => alert('Deelnemers bekijken');
+  const handleSwipePagina = () => navigate('/movies');
+  const handleHistory = () => alert('Historie bekijken');
 
-function swipePagina() {
-    alert('swipe pagina button clicked!')
-}
+  return (
+    <div className="group-container">
+      <div className="group-top-row">
+        <button className="group-icon-button" onClick={handleBack}>
+          <img src="/icons/arrow-left.svg" alt="Back" />
+        </button>
+        <button className="group-icon-button" onClick={handleSettings}>
+          <img src="/icons/kog.svg" alt="Settings" />
+        </button>
+      </div>
 
-function history() {
-    alert('History button clicked!')
-}
+      <div className="group-header">
+        <img src="/icons/user-circle.svg" alt="user icon" className="group-icon" />
+        <span className="group-name-display">#{groepscode}</span>
+      </div>
 
-export default function GroupPage(){
-    const navigate = useNavigate();
-    const [searchParams] = useSearchParams();
-    var groupcode = searchParams.get("groepscode") ?? 0;
-
-    return (
-        <div className="container-div">
-            <h3>Groeppagina</h3>
-            <div style={{display: "block"}}>
-                <button id="back-button"  onClick={() => navigate(-2)}>
-                    <img className="back-button-hover" src="../../../public/🦆%20icon%20_arrow%20left_.png"/>
-                </button>
-                <button id="settings-button" onClick={() => {alert('Button clicked!')}}>
-                    <img className="back-button-hover" src="../../../public/🦆%20icon%20_cog_.png"/>
-                </button>
-                <p style={{float: "right", color: "red"}}>#{groupcode}</p>
-
-            </div>
-            <button id="grouppage-btn" onClick={deelnemersOverzicht}>Deelnemers bekijken</button>
-            <button id='grouppage-btn' onClick={swipePagina}>Ga naar swipepagina</button>
-            <button id='grouppage-btn' onClick={history}>Historie bekijken</button>
-        </div>
-    );
+      <div className="group-create-content">
+        <button className="group-button" onClick={handleDeelnemers}>
+          Deelnemers bekijken
+        </button>
+        <button className="group-button" onClick={handleSwipePagina}>
+          Ga naar swipepagina
+        </button>
+        <button className="group-button" onClick={handleHistory}>
+          Historie bekijken
+        </button>
+      </div>
+    </div>
+  );
 }

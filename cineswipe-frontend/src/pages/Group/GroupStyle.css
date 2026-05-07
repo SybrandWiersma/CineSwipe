@@ -1,0 +1,236 @@
+/* ---------- Algemene container en layout ---------- */
+.group-container {
+  width: 300px;
+  height: 500px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  background-color: #1e1e1e;
+  color: white;
+  border: 2px solid black;
+  border-radius: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.group-title {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.group-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+/* ---------- Buttons ---------- */
+.group-button {
+  padding: 10px 16px;
+  background-color: #156976;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+  width: 100%;
+  text-align: center;
+}
+
+.group-button:hover {
+  background-color: #1b818f;
+}
+
+.create-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.button-icon {
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) invert(1);
+}
+
+/* ---------- Inputvelden ---------- */
+.group-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.group-input {
+  padding: 10px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: white;
+  color: black;
+}
+
+/* ---------- Icon knoppen ---------- */
+.group-icon-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.group-icon-button img {
+  width: 24px;
+  height: 24px;
+  filter: invert(50%) sepia(100%) saturate(300%) hue-rotate(160deg);
+}
+
+/* ---------- Groepslijst in overzichtspagina ---------- */
+.group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  max-height: 370px;
+}
+
+.group-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: white;
+  color: black;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.group-card:hover {
+  background-color: #f2f2f2;
+}
+
+.group-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.group-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.group-name {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.group-count {
+  font-size: 0.9rem;
+}
+
+.group-separator {
+  text-align: center;
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+  color: #aaa;
+}
+
+/* ---------- GroupCreate specifieke layout ---------- */
+.group-create-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 0.5rem;
+}
+
+.group-name-display {
+  font-weight: 600;
+  font-size: 1.2rem;
+  color: white;
+}
+
+.group-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 260px;
+  gap: 1rem;
+  font-size: 1rem;
+}
+
+.group-section label {
+  min-width: 100px;
+  text-align: left;
+}
+
+.size-adjust {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.size-adjust button {
+  padding: 4px 10px;
+  font-size: 1rem;
+  background: #eee;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.group-size-box {
+  background-color: #1e1e1e;
+  color: white;
+  padding: 6px 14px;
+  font-size: 1rem;
+  min-width: 30px;
+  text-align: center;
+}
+
+
+/* ---------- Popup styling ---------- */
+.filter-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.filter-popup-content {
+  background: white;
+  color: black;
+  padding: 1rem;
+  border-radius: 10px;
+  width: 85%;
+  max-height: 80%;
+  overflow-y: auto;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+}
+
+.filter-group-label {
+  background-color: #ccc;
+  font-weight: bold;
+  padding: 4px;
+  margin-top: 10px;
+}

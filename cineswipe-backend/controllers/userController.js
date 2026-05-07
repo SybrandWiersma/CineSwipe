@@ -3,7 +3,7 @@ const authMiddleware = require('../middlewares/authMiddleware.js');
 const csrfProtectionMiddleware = require('../middlewares/csrfProtectionMiddleware.js');
 const { authLimiter, generalLimiter } = require('../middlewares/rateLimiters.js');
 const userService = require('../services/userService.js');
-const { setAuthCookies, clearAuthCookies } = require('../utils/auth.js');
+const { setAuthCookies, clearAuthCookies, setGuestCookie } = require('../utils/auth.js');
 
 const router = express.Router();
 
@@ -113,12 +113,38 @@ router.delete('/delete', authMiddleware, csrfProtectionMiddleware, async (req, r
 
 router.post('/guest-login', authLimiter, async (req, res) => {
   try {
-    const { token, refreshToken, csrfToken } = await userService.loginGuest(req.body);
+    const { token, refreshToken, csrfToken, guestToken } = await userService.loginGuest(req.body);
     setAuthCookies(res, token, refreshToken, csrfToken);
+    setGuestCookie(res, guestToken);
     res.status(200).json({ message: "Logged in as guest" });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
+
+router.post('/guest-restore-check', async (req, res) => {
+  const guest_token = req.cookies?.guest_token;
+
+  try {
+    const result = await userService.checkGuestRestore(guest_token);
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/guest-restore', async (req, res) => {
+  const guest_token = req.cookies?.guest_token;
+
+  try {
+    const { token, refreshToken, csrfToken } = await userService.restoreGuestSession(guest_token);
+
+    setAuthCookies(res, token, refreshToken, csrfToken);
+    res.json({ message: 'Guest session restored' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 
 module.exports = router;

@@ -3,6 +3,7 @@ const crypto = require('crypto');
 
 const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'test' && 'testsecret');
 const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || (process.env.NODE_ENV === 'test' && 'testrefresh');
+const JWT_GUEST = 'testrefreshguest';// || (process.env.NODE_ENV === 'test' && 'testrefresh');
 
 if (!JWT_SECRET || !JWT_REFRESH_SECRET) {
   throw new Error('JWT_SECRET and JWT_REFRESH_SECRET must be defined in the environment variables.');
@@ -15,6 +16,11 @@ function generateTokens(userId) {
   return { token, refreshToken, csrfToken };
 }
 
+function generateGuestToken(userId) {
+  const guestToken = jwt.sign({ id: userId, type: 'guest' }, JWT_GUEST, { expiresIn: '30d' });
+  return guestToken;
+}
+
 function verifyAccessToken(token) {
   return jwt.verify(token, JWT_SECRET);
 }
@@ -22,6 +28,11 @@ function verifyAccessToken(token) {
 function verifyRefreshToken(token) {
   return jwt.verify(token, JWT_REFRESH_SECRET);
 }
+
+function verifyGuestToken(token) {
+  return jwt.verify(token, JWT_GUEST);
+}
+
 
 function setAuthCookies(res, token, refreshToken, csrfToken) {
   res.cookie('token', token, {
@@ -45,6 +56,15 @@ function setAuthCookies(res, token, refreshToken, csrfToken) {
   });
 }
 
+function setGuestCookie(res, guestToken) {
+  res.cookie('guest_token', guestToken, {
+    httpOnly: true,
+    sameSite: 'Strict',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 30 * 24 * 60 * 60 * 1000,
+  });
+}
+
 function clearAuthCookies(res) {
   res.clearCookie('token', {
     httpOnly: true,
@@ -64,11 +84,24 @@ function clearAuthCookies(res) {
   });
 }
 
+function clearGuestCookie(res) {
+  res.clearCookie('guest_token', {
+    httpOnly: true,
+    sameSite: 'Strict',
+    secure: process.env.NODE_ENV === 'production',
+  });
+}
+
+
 
 module.exports = {
   generateTokens,
+  generateGuestToken,
   verifyAccessToken,
   verifyRefreshToken,
+  verifyGuestToken,
   setAuthCookies,
+  setGuestCookie,
   clearAuthCookies,
+  clearGuestCookie
 };

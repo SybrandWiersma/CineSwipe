@@ -1,67 +1,70 @@
-import React, { useState } from 'react';
-import './GroupPage.css';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import './GroupStyle.css';
+import { joinGroup } from '../../services/groupService';
 
-const GroupJoinPage: React.FC = () => {
+export default function GroupJoinPage() {
   const navigate = useNavigate();
-  const [groupCode, setGroupCode] = useState('');
+  const [code, setCode] = useState('');
+  const [name, setName] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleJoin = async (e: React.FormEvent) => {
+  e.preventDefault();
+  try {
+    const group = await joinGroup(code);
+    navigate(`/group-page/${encodeURIComponent(group.join_code)}`);
+
+  } catch (err) {
+    if (err instanceof Error) {
+      alert(err.message);
+    }
+  }
+};
+
+  const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (groupCode.length < 8) {
-      alert('Groepscode moet minimaal 8 karakters zijn.');
+    if (name.trim().length < 3) {
+      alert('Geef een geldige groepsnaam op.');
       return;
     }
-
-    // TODO: validate or send code to backend
-    navigate('/group-page?groepscode=' + encodeURIComponent(groupCode));
+    navigate(`/group-create?name=${encodeURIComponent(name)}`);
   };
 
   return (
-    <div className="container-div">
-      <h3>Groep deelnemen</h3>
-
-      <div style={{ display: 'block' }}>
-        <button
-          id="back-button"
-          onClick={() => navigate(-1)}
-        >
-          <img
-            className="back-button-hover"
-            src="../../../public/🦆%20icon%20_arrow%20left_.png"
-            alt="back btn"
-          />
+    <div className="group-container">
+      <div className="group-top-row">
+        <button className="group-icon-button" onClick={() => navigate(-1)}>
+          <img src="/icons/arrow-left.svg" alt="Back" />
         </button>
       </div>
 
-      <form onSubmit={handleSubmit}>
-        <div style={{ display: 'block' }}>
-          <input
-            id="groepscode-input"
-            value={groupCode}
-            onChange={(e) => setGroupCode(e.target.value)}
-            onInvalid={(e) =>
-              (e.target as HTMLInputElement).setCustomValidity(
-                'Vul een groepscode in van 8-16 karakters'
-              )
-            }
-            onInput={(e) =>
-              (e.target as HTMLInputElement).setCustomValidity('')
-            }
-            maxLength={16}
-            required
-            placeholder="Groepscode"
-            name="groepscode"
-          />
-        </div>
+      <h3 className="group-title">Aanmaken / Deelnemen</h3>
 
-        <div>
-          <input id="input-submit" type="submit" value="Join" />
-        </div>
+      <form onSubmit={handleJoin} className="group-form">
+        <input
+          className="group-input"
+          placeholder="Groepscode"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          maxLength={16}
+          required
+        />
+        <button className="group-button" type="submit">Deelnemen</button>
+      </form>
+
+      <div className="group-separator">of</div>
+
+      <form onSubmit={handleCreate} className="group-form">
+        <input
+          className="group-input"
+          placeholder="Groepsnaam"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={30}
+          required
+        />
+        <button className="group-button" type="submit">Aanmaken</button>
       </form>
     </div>
   );
-};
-
-export default GroupJoinPage;
+}
